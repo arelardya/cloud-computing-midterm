@@ -1,0 +1,16 @@
+# Draft message to send to the group
+
+Hey everyone, I read the cloud midterm requirements. I suggest case 6, Team Task & Note List, because the app is small and lets us focus on Docker and Jenkins, which together are 50% of the grade.
+
+Proposed split for the four of us:
+
+1. Backend: Python GET/POST/DELETE API, JSON storage, validation, and API tests.
+2. Frontend: plain HTML/JS, fetch calls, add/delete/list UI, and help assemble the demo.
+3. Docker: Dockerfile, Compose, Nginx proxy, network, named volume, bind mount, and persistence proof.
+4. Jenkins: five-stage Jenkinsfile, GitHub webhook, deployment, and health checks.
+
+Each person writes their own README section and explains their part in the 5–8 minute video. We should agree on the API first, start Jenkins setup right away, and aim to have everything integrated before recording day.
+
+Which role do you each prefer? Also, can we confirm the exact deadline and whose machine/server we will use for Jenkins and the demo? I haven't picked my role yet. The repo starter includes the proposed API contract and acceptance checklist for each role.
+
+Repo link: [add after publication]
