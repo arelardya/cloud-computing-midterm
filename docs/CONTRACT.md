@@ -21,6 +21,8 @@ Compose can prefix resource names with its project name. If literal engine resou
 
 Task fields: `title` (required nonempty string, max 200 characters), `assignee` (optional string, max 100), `note` (optional string, max 1000). Optional fields default to empty strings. The backend strips leading/trailing whitespace and rejects non-string field values. Do not add dates, status updates, authentication, or extra endpoints until core requirements work.
 
+The backend implements this proposal. Unknown task fields are rejected with 400. Requests require `Content-Type: application/json` and a valid Content-Length; maximum body size is 16 KiB (larger bodies return 413). Unsupported methods on `/tasks` return 405. Team approval of the contract is still pending.
+
 `GET /tasks` → 200:
 
 ```json

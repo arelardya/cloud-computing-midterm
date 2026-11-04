@@ -8,6 +8,8 @@ The rubric gives backend 20%, frontend 15%, Docker/storage 25%, Jenkins 25%, and
 
 ## Ownership and definition of done
 
+Confirmed owner: Farrel takes role A (backend) and initial repo setup. Roles B/C/D remain open. Case 6 is the current implementation assumption, pending group agreement.
+
 | Role | Files / responsibility | Acceptance checks | Documentation / demo contribution |
 |---|---|---|---|
 | A — Backend | `app.py`, backend tests; JSON GET/POST/DELETE, validation, persistent file writes | Valid JSON/status codes; bad body/index gets 400; absent item/path gets 404; data survives process restart; no silent reset on corrupt data | API examples, error behavior, storage path; explain API |

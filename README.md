@@ -1,6 +1,6 @@
-# Cloud Computing Midterm — Planning Starter
+# Cloud Computing Midterm
 
-Status: planning only. Case, owners, and deadline are awaiting team agreement. This repository does not yet contain a runnable application.
+Status: the Python backend is implemented and tested locally. Frontend, Docker, and Jenkins work remains. Case 6 is the working proposal; confirm it and the exact deadline with the group.
 
 ## Proposed case
 
@@ -10,16 +10,35 @@ Case 6: **Team Task & Note List**. It fits the required GET/POST/DELETE pattern 
 
 | Slot | Name | NIM | Role |
 |---|---|---|---|
-| A | TBD | TBD | Backend |
+| A | Farrel (confirm full submission name) | TBD | Backend + initial repo setup |
 | B | TBD | TBD | Frontend |
 | C | TBD | TBD | Docker, storage, networking |
 | D | TBD | TBD | Jenkins, webhook, deployment |
 
-These slots are proposed roles, not assigned people. The repo creator may choose any role.
+Farrel owns the backend. The other three roles are awaiting team assignment.
+
+## Run the backend locally
+
+Requires Python 3.10 or newer; there are no third-party dependencies. From the repository folder:
+
+```sh
+DATA_DIR=./data PORT=8000 python3 app.py
+```
+
+The API listens on port 8000. Open `http://localhost:8000/tasks` to see the JSON list. Stop it with Ctrl+C. The local `data/` folder is ignored by Git. Restart with the same directory to retain records.
+
+Run the tests from a separate terminal:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+See [backend usage and walkthrough](docs/BACKEND.md) for request examples, design notes, and integration instructions.
 
 ## Plan and shared decisions
 
 - [Four-person work plan](docs/TEAM_PLAN.md): ownership, acceptance checks, and schedule.
+- [Backend usage and walkthrough](docs/BACKEND.md): local setup, API examples, and handoff.
 - [Proposed API and integration contract](docs/CONTRACT.md): agree before coding.
 - [GitHub setup](docs/GITHUB_SETUP.md): publish, invite collaborators, and use branches.
 - [Demo and submission checklist](docs/DEMO.md): evidence required for the grade.
@@ -57,7 +76,8 @@ The assignment names `index.html` without specifying a directory; this proposed 
 - [ ] Add four names/NIMs and assign owners
 - [ ] Agree on API contract and deployment host
 - [ ] Implement and verify all four roles
-- [ ] Replace this planning README with verified local and Jenkins installation instructions
+- [x] Implement backend and verify local API behavior
+- [ ] Add verified full-stack and Jenkins installation instructions
 - [ ] Record a 5–8 minute demo and add the video link
 - [ ] Submit the repository link, README, and demo through the required campus channel
 
