@@ -13,4 +13,4 @@ Each person writes their own README section and explains their part in the 5–8
 
 I'll take backend and initial repo setup. The API is implemented with local tests, and the repo includes its contract and acceptance checklists. Which of the remaining three roles do you each prefer? Also, can we confirm the exact deadline and whose machine/server we will use for Jenkins and the demo?
 
-Repo link: [add after publication]
+Repo link: https://github.com/arelardya/cloud-computing-midterm (private; send your GitHub username so I can add you).

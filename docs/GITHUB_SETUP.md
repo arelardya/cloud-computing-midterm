@@ -1,10 +1,10 @@
 # GitHub setup and team workflow
 
-Status: this folder is the local planning starter. Remote publication and collaborator invitations are not completed.
+Status: published at https://github.com/arelardya/cloud-computing-midterm as a private repository on branch `main`. The plan and locally tested backend are pushed. Collaborator invitations remain to be completed.
 
 ## Publish
 
-Suggested repository name: `cloud-computing-midterm`. Default to private while preparing it, then give the lecturer access or change visibility if the class requires it.
+Repository name: `cloud-computing-midterm`. Give the lecturer access or change visibility if the class requires it. The repository is already created; the commands below are reference instructions for recreating a separate copy and should not be run again for this repo.
 
 After logging into your intended GitHub account, run from this folder:
 
