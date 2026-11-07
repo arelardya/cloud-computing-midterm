@@ -1,6 +1,6 @@
 # Cloud Computing Midterm
 
-Status: the Python backend is implemented and tested locally. Frontend, Docker, and Jenkins work remains. Case 6 is the working proposal; confirm it and the exact deadline with the group.
+Status: the Python backend and Docker infrastructure (Nginx, Network, Storage Volume, Compose) are implemented and configured. Frontend and Jenkins integration remains. Case 6 is the working proposal; confirm it and the exact deadline with the group.
 
 ## Proposed case
 
@@ -12,7 +12,7 @@ Case 6: **Team Task & Note List**. It fits the required GET/POST/DELETE pattern 
 |---|---|---|---|
 | A | Farrel (confirm full submission name) | TBD | Backend + initial repo setup |
 | B | TBD | TBD | Frontend |
-| C | TBD | TBD | Docker, storage, networking |
+| C | Rizal | TBD | Docker, storage, networking |
 | D | TBD | TBD | Jenkins, webhook, deployment |
 
 Farrel owns the backend. The other three roles are awaiting team assignment.
@@ -34,6 +34,71 @@ python3 -m unittest discover -s tests -v
 ```
 
 See [backend usage and walkthrough](docs/BACKEND.md) for request examples, design notes, and integration instructions.
+
+## Menjalankan Aplikasi dengan Docker Compose (Rizal - Role C)
+
+Seluruh stack (Frontend Nginx, Backend Python API, Custom Bridge Network `app-net`, dan Named Volume `team-task-data`) didefinisikan secara deklaratif di `docker-compose.yml`.
+
+### 1. Menjalankan Seluruh Stack
+
+Pastikan Docker Desktop aktif di mesin Anda, lalu jalankan:
+
+```sh
+docker compose up -d --build
+```
+
+Setelah kontainer berjalan:
+- **Frontend Web UI:** Buka [http://localhost:8080](http://localhost:8080) di browser.
+- **Backend API Direct / Jenkins Health Check:** [http://localhost:5000/tasks](http://localhost:5000/tasks).
+
+Periksa status kontainer:
+```sh
+docker compose ps
+```
+
+### 2. Memeriksa Isolasi Custom Bridge Network (`app-net`)
+
+Untuk memverifikasi bahwa kontainer terhubung dan terisolasi dalam bridge network `app-net`:
+```sh
+docker network inspect app-net
+```
+Di dalam Nginx, komunikasi ke Backend dilakukan via DNS name kontainer (`http://backend:5000/tasks`).
+
+### 3. Pengujian Bind Mount (Live Reload Frontend)
+
+Frontend memanfaatkan **Host Bind Mount** (`./frontend` di-mount ke `/usr/share/nginx/html`).
+1. Buka [http://localhost:8080](http://localhost:8080) di browser.
+2. Edit file `frontend/index.html` (misal ubah teks judul atau warna).
+3. Simpan file lalu refresh browser.
+4. Perubahan langsung terlihat **tanpa perlu rebuild image** atau restart kontainer.
+
+### 4. Pengujian Data Immunity (Named Volume Persistence)
+
+Fitur ini menjamin data tetap persisten di dalam Docker Named Volume `team-task-data` (`/var/lib/backend_data/tasks.json`):
+1. Tambahkan sebuah tugas baru melalui UI di `http://localhost:8080` atau jalankan:
+   ```sh
+   curl -X POST http://localhost:8080/tasks \
+     -H "Content-Type: application/json" \
+     -d '{"title":"Uji Data Immunity","assignee":"Rizal","note":"Harus tetap ada setelah container backend dihapus"}'
+   ```
+2. Hapus kontainer backend secara paksa (simulasi container crash / dismantle):
+   ```sh
+   docker rm -f team-task-backend-container
+   ```
+3. Nyalakan kembali service backend:
+   ```sh
+   docker compose up -d backend
+   ```
+4. Refresh browser atau akses kembali `http://localhost:8080/tasks`.
+5. **Hasil:** Data tugas tidak hilang karena tersimpan aman di dalam Named Volume `team-task-data`.
+
+### 5. Menghentikan Stack
+
+```sh
+docker compose down
+```
+> [!NOTE]
+> Jangan gunakan flag `-v` (`docker compose down -v`) jika ingin tetap mempertahankan data di dalam Named Volume untuk pengujian berikutnya.
 
 ## Plan and shared decisions
 
@@ -75,9 +140,10 @@ The assignment names `index.html` without specifying a directory; this proposed 
 - [ ] Agree on case and exact deadline
 - [ ] Add four names/NIMs and assign owners
 - [ ] Agree on API contract and deployment host
-- [ ] Implement and verify all four roles
-- [x] Implement backend and verify local API behavior
-- [ ] Add verified full-stack and Jenkins installation instructions
+- [x] Implement backend and verify local API behavior (Role A)
+- [x] Implement Docker, Nginx, Named Volume, and Custom Bridge Network (Role C - Rizal)
+- [ ] Implement and verify frontend (Role B)
+- [ ] Verify Jenkins CI/CD pipeline & automated deployment (Role D)
 - [ ] Record a 5–8 minute demo and add the video link
 - [ ] Submit the repository link, README, and demo through the required campus channel
 
