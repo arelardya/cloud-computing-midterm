@@ -8,7 +8,7 @@ The rubric gives backend 20%, frontend 15%, Docker/storage 25%, Jenkins 25%, and
 
 ## Ownership and definition of done
 
-Confirmed owner: Farrel takes role A (backend) and initial repo setup. Roles B/C/D remain open. Case 6 is the current implementation assumption, pending group agreement.
+Confirmed owner: Farrel takes role A (backend) and initial repo setup. Roles B/C/D remain open. Group B selected case 8, Facility Issue Reporting, on 8 November 2026. Use `/reports`, `facility_reports.json`, and named volume `facility-data`; refer to the updated CONTRACT.md.
 
 | Role | Files / responsibility | Acceptance checks | Documentation / demo contribution |
 |---|---|---|---|
@@ -47,7 +47,7 @@ Start Jenkins on day one; do not wait for the application to be finished. A hell
 ## Shared decisions to settle before implementation
 
 1. Exact LMS cutoff and video submission method.
-2. Final case and whether the lecturer interprets generic `/messages` as mandatory for every case. The case list explicitly provides `/tasks` for case 6; proposed implementation uses that path.
+2. Case 8 is selected. The case list explicitly provides `/reports` for this case; implementation uses that path rather than the generic `/messages` example.
 3. One deployment host, its OS, Docker/Compose availability, and Jenkins agent access.
 4. GitHub repo owner/visibility and all collaborator usernames.
 5. API field names and response shapes in CONTRACT.md.

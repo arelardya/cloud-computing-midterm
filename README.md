@@ -1,10 +1,10 @@
 # Cloud Computing Midterm
 
-Status: the Python backend is implemented and tested locally. Frontend, Docker, and Jenkins work remains. Case 6 is the working proposal; confirm it and the exact deadline with the group.
+Group B — Case 8: Facility Issue Reporting (Laporan Kerusakan Fasilitas Kampus). The revised Python backend is implemented and tested locally. Frontend and Docker integration remain; the existing Jenkinsfile still needs to be updated by its owner for the new case.
 
-## Proposed case
+## Selected case
 
-Case 6: **Team Task & Note List**. It fits the required GET/POST/DELETE pattern with a small data model. The split also works for the other nine cases; change the resource path, data filename, and volume name together before coding.
+Case 8: **Laporan Kerusakan Fasilitas Kampus (Facility Issue Reporting)**. Students submit reports such as a broken AC or projector, view the report list, and delete resolved reports. The backend uses `/reports`, stores `facility_reports.json`, and expects the Docker named volume `facility-data`.
 
 ## Team
 
@@ -25,7 +25,7 @@ Requires Python 3.10 or newer; there are no third-party dependencies. From the r
 DATA_DIR=./data PORT=8000 python3 app.py
 ```
 
-The API listens on port 8000. Open `http://localhost:8000/tasks` to see the JSON list. Stop it with Ctrl+C. The local `data/` folder is ignored by Git. Restart with the same directory to retain records.
+The API listens on port 8000. Open `http://localhost:8000/reports` to see the JSON list. Stop it with Ctrl+C. The local `data/` folder is ignored by Git. Restart with the same directory to retain records.
 
 Run the tests from a separate terminal:
 
@@ -49,9 +49,9 @@ See [backend usage and walkthrough](docs/BACKEND.md) for request examples, desig
 ```mermaid
 flowchart LR
   User[Browser] -->|HTTP on host port 8080| Nginx[frontend: Nginx]
-  Nginx -->|/api/tasks forwarded to backend:8000/tasks| Python[backend: Python app.py]
+  Nginx -->|/api/reports forwarded to backend:8000/reports| Python[backend: Python app.py]
   Host[Host frontend folder] -->|Bind mount| Nginx
-  Python -->|JSON file| Volume[(team-task-data named volume)]
+  Python -->|JSON file| Volume[(facility-data named volume)]
   GitHub[GitHub main push] -->|Webhook| Jenkins[Jenkins]
   Jenkins -->|Checkout, Syntax Check, Build Image, Automated Deployment, Health Check| Docker[Docker Compose host]
 ```
@@ -70,9 +70,18 @@ Both app services will join the custom bridge network `app-net`. Backend traffic
 
 The assignment names `index.html` without specifying a directory; this proposed layout keeps the bind-mounted frontend folder separate. Use the root instead if the lecturer requires that exact layout.
 
+## Handoff after the case change
+
+The backend now expects `title`, `location`, and `description` (required), plus optional `reporter`. See [the API contract](docs/CONTRACT.md) for examples. Frontend should use `/api/reports`; Nginx should forward that to `backend:8000/reports`. Docker should mount `facility-data` at `/var/lib/backend_data`.
+
+The existing Jenkinsfile still refers to `/tasks`, `team-task-data`, and container port 5000. Its owner must align these with `/reports`, `facility-data`, and backend port 8000, or explicitly configure a different PORT. Its current skip-on-missing-file behavior and webhook setup still need verification. The backend revision does not complete that integration.
+
+Old `tasks.json` data is left untouched and is not loaded as facility reports. No automatic migration is performed.
+
 ## Completion status
 
-- [ ] Agree on case and exact deadline
+- [x] Select case 8 for Group B
+- [ ] Confirm exact deadline
 - [ ] Add four names/NIMs and assign owners
 - [ ] Agree on API contract and deployment host
 - [ ] Implement and verify all four roles

@@ -1,4 +1,4 @@
-"""Task API with JSON file storage. Run one server process per data directory."""
+"""Report API with JSON file storage. Run one server process per data directory."""
 
 import json
 import logging
@@ -12,7 +12,8 @@ from urllib.parse import parse_qs, urlsplit
 
 
 MAX_BODY_BYTES = 16_384
-FIELD_LIMITS = {"title": 200, "assignee": 100, "note": 1000}
+FIELD_LIMITS = {"title": 200, "location": 200, "description": 2000, "reporter": 100}
+REQUIRED_FIELDS = {"title", "location", "description"}
 
 
 class APIError(Exception):
@@ -21,12 +22,12 @@ class APIError(Exception):
         self.status = status
 
 
-def validate_task(value):
+def validate_report(value):
     if not isinstance(value, dict):
         raise APIError(400, "body must be a JSON object")
     if set(value) - FIELD_LIMITS.keys():
-        raise APIError(400, "unknown task field")
-    task = {}
+        raise APIError(400, "unknown report field")
+    report = {}
     for name, limit in FIELD_LIMITS.items():
         field = value.get(name, "")
         if not isinstance(field, str):
@@ -34,15 +35,16 @@ def validate_task(value):
         field = field.strip()
         if len(field) > limit:
             raise APIError(400, f"{name} must be at most {limit} characters")
-        task[name] = field
-    if not task["title"]:
-        raise APIError(400, "title is required")
-    return task
+        report[name] = field
+    for name in FIELD_LIMITS:
+        if name in REQUIRED_FIELDS and not report[name]:
+            raise APIError(400, f"{name} is required")
+    return report
 
 
-class TaskStore:
+class ReportStore:
     def __init__(self, directory):
-        self.path = Path(directory) / "tasks.json"
+        self.path = Path(directory) / "facility_reports.json"
         self.lock = Lock()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         if not self.path.exists():
@@ -50,59 +52,59 @@ class TaskStore:
 
     def _read(self):
         try:
-            tasks = json.loads(self.path.read_text(encoding="utf-8"))
-            if not isinstance(tasks, list):
+            reports = json.loads(self.path.read_text(encoding="utf-8"))
+            if not isinstance(reports, list):
                 raise ValueError("storage must be a list")
-            for task in tasks:
-                validate_task(task)
-            return tasks
+            for report in reports:
+                validate_report(report)
+            return reports
         except (OSError, ValueError, APIError) as error:
-            raise APIError(500, "task storage could not be read") from error
+            raise APIError(500, "report storage could not be read") from error
 
-    def _write(self, tasks):
+    def _write(self, reports):
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(
                 mode="w", encoding="utf-8", dir=self.path.parent,
-                prefix=".tasks-", suffix=".tmp", delete=False,
+                prefix=".reports-", suffix=".tmp", delete=False,
             ) as output:
                 temporary = Path(output.name)
-                json.dump(tasks, output, ensure_ascii=False, indent=2)
+                json.dump(reports, output, ensure_ascii=False, indent=2)
                 output.write("\n")
                 output.flush()
                 os.fsync(output.fileno())
             os.replace(temporary, self.path)
         except OSError as error:
-            raise APIError(500, "task storage could not be written") from error
+            raise APIError(500, "report storage could not be written") from error
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
 
-    def list_tasks(self):
+    def list_reports(self):
         with self.lock:
             return self._read()
 
-    def add(self, task):
+    def add(self, report):
         with self.lock:
-            tasks = self._read()
-            tasks.append(task)
-            self._write(tasks)
-        return task
+            reports = self._read()
+            reports.append(report)
+            self._write(reports)
+        return report
 
     def delete(self, index):
         with self.lock:
-            tasks = self._read()
-            if index >= len(tasks):
-                raise APIError(404, "task index not found")
-            deleted = tasks.pop(index)
-            self._write(tasks)
+            reports = self._read()
+            if index >= len(reports):
+                raise APIError(404, "report index not found")
+            deleted = reports.pop(index)
+            self._write(reports)
         return deleted
 
 
-class TaskHandler(BaseHTTPRequestHandler):
+class ReportHandler(BaseHTTPRequestHandler):
     # One request per connection also prevents unread invalid bodies being reused.
     protocol_version = "HTTP/1.0"
-    server_version = "TaskAPI/1.0"
+    server_version = "ReportAPI/1.0"
 
     def send_json(self, status, value):
         body = json.dumps(value, ensure_ascii=False).encode("utf-8")
@@ -116,7 +118,7 @@ class TaskHandler(BaseHTTPRequestHandler):
     def send_error(self, code, message=None, explain=None):
         self.send_json(code, {"error": message or "request failed"})
 
-    def read_task(self):
+    def read_report(self):
         if self.headers.get("Transfer-Encoding"):
             raise APIError(400, "transfer encoding is not supported")
         if self.headers.get_content_type() != "application/json":
@@ -138,18 +140,18 @@ class TaskHandler(BaseHTTPRequestHandler):
             value = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, ValueError, RecursionError) as error:
             raise APIError(400, "body must contain valid UTF-8 JSON") from error
-        return validate_task(value)
+        return validate_report(value)
 
     def handle_api(self):
         try:
             url = urlsplit(self.path)
-            if url.path != "/tasks":
+            if url.path != "/reports":
                 raise APIError(404, "route not found")
             store = self.server.store
             if self.command == "GET":
-                self.send_json(200, store.list_tasks())
+                self.send_json(200, store.list_reports())
             elif self.command == "POST":
-                self.send_json(201, store.add(self.read_task()))
+                self.send_json(201, store.add(self.read_report()))
             elif self.command == "DELETE":
                 query = parse_qs(url.query, keep_blank_values=True)
                 indices = query.get("index", [])
@@ -157,14 +159,14 @@ class TaskHandler(BaseHTTPRequestHandler):
                     raise APIError(400, "index must be a non-negative integer")
                 # Longer values cannot refer to an in-memory list position.
                 if len(indices[0].lstrip("0")) > 18:
-                    raise APIError(404, "task index not found")
+                    raise APIError(404, "report index not found")
                 index = int(indices[0].lstrip("0") or "0")
                 self.send_json(200, {"deleted": store.delete(index)})
             else:
                 raise APIError(405, "method not allowed")
         except APIError as error:
             if error.status == 500:
-                logging.exception("Task storage failure")
+                logging.exception("Report storage failure")
             self.send_json(error.status, {"error": str(error)})
         except (TimeoutError, ValueError):
             self.send_json(400, {"error": "invalid or incomplete request"})
@@ -177,10 +179,10 @@ class TaskHandler(BaseHTTPRequestHandler):
     do_OPTIONS = handle_api
 
 
-class TaskServer(ThreadingHTTPServer):
+class ReportServer(ThreadingHTTPServer):
     def __init__(self, address, store):
         self.store = store
-        super().__init__(address, TaskHandler)
+        super().__init__(address, ReportHandler)
 
     def get_request(self):
         connection, address = super().get_request()
@@ -192,8 +194,8 @@ def main():
     logging.basicConfig(level=logging.INFO)
     directory = os.environ.get("DATA_DIR", "/var/lib/backend_data")
     port = int(os.environ.get("PORT", "8000"))
-    with TaskServer(("0.0.0.0", port), TaskStore(directory)) as server:
-        logging.info("Task API listening on port %s", port)
+    with ReportServer(("0.0.0.0", port), ReportStore(directory)) as server:
+        logging.info("Report API listening on port %s", port)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
