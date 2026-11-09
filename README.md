@@ -1,10 +1,16 @@
 # Cloud Computing Midterm
 
-Status: the Python backend and Docker infrastructure (Nginx, Network, Storage Volume, Compose) are implemented and configured. Frontend and Jenkins integration remains. Case 6 is the working proposal; confirm it and the exact deadline with the group.
+Status: the Python backend and Docker infrastructure (Nginx, Network, Storage Volume, Compose) are implemented and configured for **Studi Kasus 8: Laporan Kerusakan Fasilitas Kampus (Facility Issue Reporting)**. Frontend and Jenkins integration remains.
 
-## Proposed case
+## Studi Kasus Terpilih: Studi Kasus 8
 
-Case 6: **Team Task & Note List**. It fits the required GET/POST/DELETE pattern with a small data model. The split also works for the other nine cases; change the resource path, data filename, and volume name together before coding.
+**Laporan Kerusakan Fasilitas Kampus (Facility Issue Reporting)**
+- **Skenario:** Form aduan mahasiswa untuk fasilitas kelas (AC mati, proyektor rusak, lampu padam).
+- **Fitur API & UI:**
+  - `GET /reports`: Menampilkan seluruh daftar aduan kerusakan fasilitas.
+  - `POST /reports`: Mengirim aduan kerusakan fasilitas baru (`facility`, `location`, `reporter`, `description`).
+  - `DELETE /reports?index=X`: Menghapus/menandai aduan kerusakan yang telah selesai diperbaiki.
+- **Storage Volume:** File `facility_reports.json` di dalam Docker Named Volume **`facility-data`** (path internal: `/var/lib/backend_data/facility_reports.json`).
 
 ## Team
 
@@ -22,10 +28,10 @@ Farrel owns the backend. The other three roles are awaiting team assignment.
 Requires Python 3.10 or newer; there are no third-party dependencies. From the repository folder:
 
 ```sh
-DATA_DIR=./data PORT=8000 python3 app.py
+DATA_DIR=./data PORT=5000 python3 app.py
 ```
 
-The API listens on port 8000. Open `http://localhost:8000/tasks` to see the JSON list. Stop it with Ctrl+C. The local `data/` folder is ignored by Git. Restart with the same directory to retain records.
+The API listens on port 5000. Open `http://localhost:5000/reports` to see the JSON list. Stop it with Ctrl+C. The local `data/` folder is ignored by Git.
 
 Run the tests from a separate terminal:
 
@@ -33,11 +39,9 @@ Run the tests from a separate terminal:
 python3 -m unittest discover -s tests -v
 ```
 
-See [backend usage and walkthrough](docs/BACKEND.md) for request examples, design notes, and integration instructions.
-
 ## Menjalankan Aplikasi dengan Docker Compose (Rizal - Role C)
 
-Seluruh stack (Frontend Nginx, Backend Python API, Custom Bridge Network `app-net`, dan Named Volume `team-task-data`) didefinisikan secara deklaratif di `docker-compose.yml`.
+Seluruh stack (Frontend Nginx, Backend Python API, Custom Bridge Network `app-net`, dan Named Volume `facility-data`) didefinisikan secara deklaratif di `docker-compose.yml`.
 
 ### 1. Menjalankan Seluruh Stack
 
@@ -49,7 +53,7 @@ docker compose up -d --build
 
 Setelah kontainer berjalan:
 - **Frontend Web UI:** Buka [http://localhost:8080](http://localhost:8080) di browser.
-- **Backend API Direct / Jenkins Health Check:** [http://localhost:5000/tasks](http://localhost:5000/tasks).
+- **Backend API Direct / Jenkins Health Check:** [http://localhost:5000/reports](http://localhost:5000/reports).
 
 Periksa status kontainer:
 ```sh
@@ -62,7 +66,7 @@ Untuk memverifikasi bahwa kontainer terhubung dan terisolasi dalam bridge networ
 ```sh
 docker network inspect app-net
 ```
-Di dalam Nginx, komunikasi ke Backend dilakukan via DNS name kontainer (`http://backend:5000/tasks`).
+Di dalam Nginx, komunikasi ke Backend dilakukan via DNS name kontainer (`http://backend:5000/reports`).
 
 ### 3. Pengujian Bind Mount (Live Reload Frontend)
 
@@ -74,23 +78,23 @@ Frontend memanfaatkan **Host Bind Mount** (`./frontend` di-mount ke `/usr/share/
 
 ### 4. Pengujian Data Immunity (Named Volume Persistence)
 
-Fitur ini menjamin data tetap persisten di dalam Docker Named Volume `team-task-data` (`/var/lib/backend_data/tasks.json`):
-1. Tambahkan sebuah tugas baru melalui UI di `http://localhost:8080` atau jalankan:
+Fitur ini menjamin data tetap persisten di dalam Docker Named Volume `facility-data` (`/var/lib/backend_data/facility_reports.json`):
+1. Tambahkan sebuah aduan baru melalui UI di `http://localhost:8080` atau jalankan:
    ```sh
-   curl -X POST http://localhost:8080/tasks \
+   curl -X POST http://localhost:8080/reports \
      -H "Content-Type: application/json" \
-     -d '{"title":"Uji Data Immunity","assignee":"Rizal","note":"Harus tetap ada setelah container backend dihapus"}'
+     -d '{"facility":"AC Ruang 301","location":"Gedung D Lt. 3","reporter":"Rizal","description":"AC bocor dan mati"}'
    ```
 2. Hapus kontainer backend secara paksa (simulasi container crash / dismantle):
    ```sh
-   docker rm -f team-task-backend-container
+   docker rm -f facility-backend-container
    ```
 3. Nyalakan kembali service backend:
    ```sh
    docker compose up -d backend
    ```
-4. Refresh browser atau akses kembali `http://localhost:8080/tasks`.
-5. **Hasil:** Data tugas tidak hilang karena tersimpan aman di dalam Named Volume `team-task-data`.
+4. Refresh browser atau akses kembali `http://localhost:8080/reports`.
+5. **Hasil:** Data aduan tidak hilang karena tersimpan aman di dalam Named Volume `facility-data`.
 
 ### 5. Menghentikan Stack
 
@@ -100,24 +104,17 @@ docker compose down
 > [!NOTE]
 > Jangan gunakan flag `-v` (`docker compose down -v`) jika ingin tetap mempertahankan data di dalam Named Volume untuk pengujian berikutnya.
 
-## Plan and shared decisions
-
-- [Four-person work plan](docs/TEAM_PLAN.md): ownership, acceptance checks, and schedule.
-- [Backend usage and walkthrough](docs/BACKEND.md): local setup, API examples, and handoff.
-- [Proposed API and integration contract](docs/CONTRACT.md): agree before coding.
-- [GitHub setup](docs/GITHUB_SETUP.md): publish, invite collaborators, and use branches.
-- [Demo and submission checklist](docs/DEMO.md): evidence required for the grade.
-- [Message to send your group](docs/GROUP_MESSAGE.md): ready to adapt and send yourself.
-
 ## Target architecture
 
 ```mermaid
 flowchart LR
   User[Browser] -->|HTTP on host port 8080| Nginx[frontend: Nginx]
-  Nginx -->|/api/tasks forwarded to backend:8000/tasks| Python[backend: Python app.py]
+  Nginx -->|/reports forwarded to backend:5000/reports| Python[backend: Python app.py]
   Host[Host frontend folder] -->|Bind mount| Nginx
-  Python -->|JSON file| Volume[(team-task-data named volume)]
+  Python -->|facility_reports.json| Volume[(facility-data named volume)]
   GitHub[GitHub main push] -->|Webhook| Jenkins[Jenkins]
+  Jenkins -->|Checkout, Syntax Check, Build Image, Automated Deployment, Health Check| Docker[Docker Compose host]
+```
   Jenkins -->|Checkout, Syntax Check, Build Image, Automated Deployment, Health Check| Docker[Docker Compose host]
 ```
 

@@ -12,7 +12,15 @@ from urllib.parse import parse_qs, urlsplit
 
 
 MAX_BODY_BYTES = 16_384
-FIELD_LIMITS = {"title": 200, "assignee": 100, "note": 1000}
+FIELD_LIMITS = {
+    "title": 200,
+    "facility": 200,
+    "location": 100,
+    "assignee": 100,
+    "reporter": 100,
+    "description": 1000,
+    "note": 1000,
+}
 
 
 class APIError(Exception):
@@ -28,6 +36,8 @@ def validate_task(value):
         raise APIError(400, "unknown task field")
     task = {}
     for name, limit in FIELD_LIMITS.items():
+        if name not in value:
+            continue
         field = value.get(name, "")
         if not isinstance(field, str):
             raise APIError(400, f"{name} must be a string")
@@ -35,14 +45,19 @@ def validate_task(value):
         if len(field) > limit:
             raise APIError(400, f"{name} must be at most {limit} characters")
         task[name] = field
-    if not task["title"]:
-        raise APIError(400, "title is required")
+    if not task.get("title") and not task.get("facility"):
+        raise APIError(400, "title or facility is required")
+    # Maintain title/assignee/note keys for backward compatibility if title was used
+    if "title" in value and "facility" not in value:
+        task.setdefault("assignee", "")
+        task.setdefault("note", "")
     return task
 
 
 class TaskStore:
     def __init__(self, directory):
-        self.path = Path(directory) / "tasks.json"
+        filename = os.environ.get("STORAGE_FILE", "tasks.json")
+        self.path = Path(directory) / filename
         self.lock = Lock()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         if not self.path.exists():
@@ -143,7 +158,7 @@ class TaskHandler(BaseHTTPRequestHandler):
     def handle_api(self):
         try:
             url = urlsplit(self.path)
-            if url.path != "/tasks":
+            if url.path not in ("/reports", "/tasks"):
                 raise APIError(404, "route not found")
             store = self.server.store
             if self.command == "GET":

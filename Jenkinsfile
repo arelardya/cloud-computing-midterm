@@ -2,11 +2,11 @@ pipeline {
     agent any
     environment {
         PYTHONUNBUFFERED = '1'
-        PROJECT_NAME = 'team-task-app'
-        BACKEND_IMAGE = 'team-task-backend'
-        BACKEND_CONTAINER = 'team-task-backend-container'
+        PROJECT_NAME = 'facility-reports-app'
+        BACKEND_IMAGE = 'facility-reports-backend'
+        BACKEND_CONTAINER = 'facility-backend-container'
         NETWORK_NAME = 'app-net'
-        VOLUME_NAME = 'team-task-data'
+        VOLUME_NAME = 'facility-data'
         BACKEND_PORT = '5000'
     }
     stages {
@@ -78,7 +78,7 @@ pipeline {
                 sh '''
                 sleep 3
                 if [ -f "docker-compose.yml" ] || [ -f "Dockerfile" ] || [ -f "backend/Dockerfile" ]; then
-                    curl -fsS http://localhost:${BACKEND_PORT}/tasks || curl -fsS http://localhost:${BACKEND_PORT}/health
+                    curl -fsS http://localhost:${BACKEND_PORT}/reports || curl -fsS http://localhost:${BACKEND_PORT}/tasks || curl -fsS http://localhost:${BACKEND_PORT}/health
                     docker ps
                 else
                     echo "Info: Health check siap dijalankan setelah Dockerfile / docker-compose.yml tersedia."
@@ -89,7 +89,7 @@ pipeline {
     }
     post {
         success {
-            echo 'CI/CD Pipeline Studi Kasus 6 (Team Task & Note List) berhasil dijalankan!'
+            echo 'CI/CD Pipeline Studi Kasus 8 (Laporan Kerusakan Fasilitas Kampus) berhasil dijalankan!'
         }
         failure {
             echo 'CI/CD Pipeline mengalami kegagalan. Periksa Console Output.'

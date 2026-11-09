@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Papan Catatan Tugas Kelompok (Team Task & Note List)</title>
+  <title>Laporan Kerusakan Fasilitas Kampus (Facility Issue Reporting)</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -108,6 +108,7 @@
       background-color: var(--danger);
       padding: 0.35rem 0.75rem;
       font-size: 0.825rem;
+      white-space: nowrap;
     }
 
     .btn-delete:hover {
@@ -134,35 +135,36 @@
       display: block;
     }
 
-    .task-list {
+    .report-list {
       list-style: none;
     }
 
-    .task-item {
+    .report-item {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 1rem;
       padding: 1rem;
       border-bottom: 1px solid var(--border);
     }
 
-    .task-item:last-child {
+    .report-item:last-child {
       border-bottom: none;
     }
 
-    .task-content h3 {
+    .report-content h3 {
       font-size: 1.05rem;
       font-weight: 600;
       color: #0f172a;
     }
 
-    .task-meta {
+    .report-meta {
       font-size: 0.85rem;
       color: var(--muted);
       margin: 0.2rem 0;
     }
 
-    .task-note {
+    .report-desc {
       font-size: 0.9rem;
       color: #334155;
       margin-top: 0.35rem;
@@ -179,48 +181,52 @@
 <body>
   <div class="container">
     <header>
-      <h1>Papan Catatan Tugas Kelompok</h1>
-      <p>Cloud Computing Midterm - Studi Kasus 6 (Docker, Nginx, Storage & CI/CD)</p>
+      <h1>Laporan Kerusakan Fasilitas Kampus</h1>
+      <p>Cloud Computing Midterm - Studi Kasus 8 (Facility Issue Reporting)</p>
     </header>
 
     <div id="statusMessage" class="status-msg"></div>
 
     <section class="card">
-      <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">Tambah Tugas Baru</h2>
-      <form id="taskForm">
+      <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">Form Aduan Kerusakan Baru</h2>
+      <form id="reportForm">
         <div class="form-group">
-          <label for="title">Judul Tugas *</label>
-          <input type="text" id="title" required placeholder="Contoh: Konfigurasi Docker & Nginx">
+          <label for="facility">Nama Fasilitas / Alat Rusak *</label>
+          <input type="text" id="facility" required placeholder="Contoh: AC Ruang 301, Proyektor Lab A, Lampu Kelas">
         </div>
         <div class="form-group">
-          <label for="assignee">Penanggung Jawab (Assignee)</label>
-          <input type="text" id="assignee" placeholder="Contoh: Rizal">
+          <label for="location">Lokasi / Ruangan</label>
+          <input type="text" id="location" placeholder="Contoh: Gedung D Lantai 3 Ruang 301">
         </div>
         <div class="form-group">
-          <label for="note">Catatan / Detail</label>
-          <textarea id="note" rows="3" placeholder="Contoh: Pastikan Named Volume dan Bind Mount berfungsi"></textarea>
+          <label for="reporter">Nama Pelapor (Mahasiswa / Staf)</label>
+          <input type="text" id="reporter" placeholder="Contoh: Rizal">
         </div>
-        <button type="submit" id="submitBtn">Simpan Tugas</button>
+        <div class="form-group">
+          <label for="description">Deskripsi Kerusakan</label>
+          <textarea id="description" rows="3" placeholder="Contoh: AC tidak dingin dan mengeluarkan air menetes ke lantai"></textarea>
+        </div>
+        <button type="submit" id="submitBtn">Kirim Aduan Kerusakan</button>
       </form>
     </section>
 
     <section class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h2 style="font-size: 1.25rem;">Daftar Tugas</h2>
+        <h2 style="font-size: 1.25rem;">Daftar Aduan Kerusakan Aktif</h2>
         <button id="refreshBtn" style="background-color: var(--muted); font-size: 0.8rem; padding: 0.3rem 0.6rem;">Refresh</button>
       </div>
-      <ul id="taskList" class="task-list">
-        <li class="empty-state">Memuat data tugas...</li>
+      <ul id="reportList" class="report-list">
+        <li class="empty-state">Memuat data aduan...</li>
       </ul>
     </section>
   </div>
 
   <script>
-    const API_URL = '/tasks';
+    const API_URL = '/reports';
 
     const statusEl = document.getElementById('statusMessage');
-    const taskListEl = document.getElementById('taskList');
-    const taskForm = document.getElementById('taskForm');
+    const reportListEl = document.getElementById('reportList');
+    const reportForm = document.getElementById('reportForm');
     const refreshBtn = document.getElementById('refreshBtn');
 
     function showStatus(message, isError = false) {
@@ -231,71 +237,80 @@
       }, 4000);
     }
 
-    async function fetchTasks() {
+    async function fetchReports() {
       try {
         const res = await fetch(API_URL);
-        if (!res.ok) throw new Error('Gagal mengambil data tugas (' + res.status + ')');
-        const tasks = await res.json();
-        renderTasks(tasks);
+        if (!res.ok) throw new Error('Gagal mengambil data laporan (' + res.status + ')');
+        const reports = await res.json();
+        renderReports(reports);
       } catch (err) {
-        taskListEl.innerHTML = '<li class="empty-state" style="color: var(--danger)">Error: ' + err.message + '</li>';
+        reportListEl.innerHTML = '<li class="empty-state" style="color: var(--danger)">Error: ' + err.message + '</li>';
       }
     }
 
-    function renderTasks(tasks) {
-      if (!Array.isArray(tasks) || tasks.length === 0) {
-        taskListEl.innerHTML = '<li class="empty-state">Belum ada tugas yang dicatat. Silakan tambah tugas baru.</li>';
+    function renderReports(reports) {
+      if (!Array.isArray(reports) || reports.length === 0) {
+        reportListEl.innerHTML = '<li class="empty-state">Belum ada aduan kerusakan fasilitas yang tercatat.</li>';
         return;
       }
 
-      taskListEl.innerHTML = '';
-      tasks.forEach((task, index) => {
+      reportListEl.innerHTML = '';
+      reports.forEach((item, index) => {
         const li = document.createElement('li');
-        li.className = 'task-item';
+        li.className = 'report-item';
 
         const content = document.createElement('div');
-        content.className = 'task-content';
+        content.className = 'report-content';
 
         const h3 = document.createElement('h3');
-        h3.textContent = task.title || 'Tanpa Judul';
+        h3.textContent = item.facility || item.title || 'Fasilitas Tanpa Nama';
 
         const meta = document.createElement('div');
-        meta.className = 'task-meta';
-        meta.textContent = 'Assignee: ' + (task.assignee ? task.assignee : '-');
+        meta.className = 'report-meta';
+        const loc = item.location ? ('Lokasi: ' + item.location) : '';
+        const rep = item.reporter || item.assignee ? ('Pelapor: ' + (item.reporter || item.assignee)) : '';
+        meta.textContent = [loc, rep].filter(Boolean).join(' | ') || 'Informasi umum';
 
         content.appendChild(h3);
         content.appendChild(meta);
 
-        if (task.note) {
-          const note = document.createElement('div');
-          note.className = 'task-note';
-          note.textContent = task.note;
-          content.appendChild(note);
+        const descText = item.description || item.note;
+        if (descText) {
+          const desc = document.createElement('div');
+          desc.className = 'report-desc';
+          desc.textContent = descText;
+          content.appendChild(desc);
         }
 
         const delBtn = document.createElement('button');
         delBtn.className = 'btn-delete';
-        delBtn.textContent = 'Hapus';
-        delBtn.onclick = () => deleteTask(index);
+        delBtn.textContent = 'Selesai / Hapus';
+        delBtn.onclick = () => deleteReport(index);
 
         li.appendChild(content);
         li.appendChild(delBtn);
-        taskListEl.appendChild(li);
+        reportListEl.appendChild(li);
       });
     }
 
-    async function addTask(event) {
+    async function addReport(event) {
       event.preventDefault();
-      const title = document.getElementById('title').value.trim();
-      const assignee = document.getElementById('assignee').value.trim();
-      const note = document.getElementById('note').value.trim();
+      const facility = document.getElementById('facility').value.trim();
+      const location = document.getElementById('location').value.trim();
+      const reporter = document.getElementById('reporter').value.trim();
+      const description = document.getElementById('description').value.trim();
 
-      if (!title) {
-        showStatus('Judul tugas wajib diisi!', true);
+      if (!facility) {
+        showStatus('Nama fasilitas wajib diisi!', true);
         return;
       }
 
-      const payload = { title, assignee, note };
+      const payload = {
+        facility: facility,
+        location: location,
+        reporter: reporter,
+        description: description
+      };
 
       try {
         const res = await fetch(API_URL, {
@@ -306,19 +321,19 @@
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || ('Gagal menambah tugas (' + res.status + ')'));
+          throw new Error(errData.error || ('Gagal mengirim laporan (' + res.status + ')'));
         }
 
-        taskForm.reset();
-        showStatus('Tugas berhasil ditambahkan!');
-        await fetchTasks();
+        reportForm.reset();
+        showStatus('Laporan kerusakan fasilitas berhasil dikirim!');
+        await fetchReports();
       } catch (err) {
         showStatus(err.message, true);
       }
     }
 
-    async function deleteTask(index) {
-      if (!confirm('Yakin ingin menghapus tugas ini?')) return;
+    async function deleteReport(index) {
+      if (!confirm('Tandai laporan ini sudah diperbaiki/selesai?')) return;
 
       try {
         const res = await fetch(API_URL + '?index=' + index, {
@@ -327,21 +342,21 @@
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || ('Gagal menghapus tugas (' + res.status + ')'));
+          throw new Error(errData.error || ('Gagal menghapus laporan (' + res.status + ')'));
         }
 
-        showStatus('Tugas berhasil dihapus!');
-        await fetchTasks();
+        showStatus('Laporan berhasil diselesaikan / dihapus!');
+        await fetchReports();
       } catch (err) {
         showStatus(err.message, true);
       }
     }
 
-    taskForm.addEventListener('submit', addTask);
-    refreshBtn.addEventListener('click', fetchTasks);
+    reportForm.addEventListener('submit', addReport);
+    refreshBtn.addEventListener('click', fetchReports);
 
     // Initial load
-    fetchTasks();
+    fetchReports();
   </script>
 </body>
 </html>
