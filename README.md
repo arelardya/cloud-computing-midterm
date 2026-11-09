@@ -11,7 +11,7 @@ Case 8: **Laporan Kerusakan Fasilitas Kampus (Facility Issue Reporting)**. Stude
 | Slot | Name | NIM | Role |
 |---|---|---|---|
 | A | Farrel (confirm full submission name) | TBD | Backend + initial repo setup |
-| B | TBD | TBD | Frontend |
+| B | Ovi | 101012300191 | Frontend |
 | C | TBD | TBD | Docker, storage, networking |
 | D | TBD | TBD | Jenkins, webhook, deployment |
 
