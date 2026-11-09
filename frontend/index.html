@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laporan Kerusakan Fasilitas Kampus</title>
+  <style>
+    :root {
+      --bg: #f2f4f7;
+      --surface: #ffffff;
+      --ink: #17212b;
+      --muted: #5b6877;
+      --line: #d9dfe7;
+      --accent: #2b4fd9;
+      --accent-dark: #1f3bb0;
+      --danger: #b42318;
+      --danger-bg: #fdecea;
+      --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .page { max-width: 960px; margin: 0 auto; padding: 32px 20px 56px; }
+
+    header { margin-bottom: 24px; }
+    header h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.01em; }
+    header p { margin: 4px 0 0; color: var(--muted); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+
+    /* ---------- Form ---------- */
+    .compose { padding: 20px; }
+    .compose h2, .board-head h2 { margin: 0; font-size: 1.05rem; }
+
+    .field { margin-top: 16px; }
+    .field label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+    .field .hint { font-weight: 400; color: var(--muted); }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #b9c2ce;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+    textarea { resize: vertical; min-height: 84px; }
+
+    input:focus-visible, textarea:focus-visible, button:focus-visible {
+      outline: 3px solid rgba(43, 79, 217, 0.45);
+      outline-offset: 1px;
+    }
+
+    .form-error { margin: 12px 0 0; color: var(--danger); font-size: 0.9rem; min-height: 1.2em; }
+
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; width: 100%; margin-top: 8px; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .btn-delete {
+      background: #fff;
+      color: var(--danger);
+      border-color: #e4b4af;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .btn-delete:hover:not(:disabled) { background: var(--danger-bg); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* ---------- Board ---------- */
+    .board-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    #count { color: var(--muted); font-size: 0.9rem; }
+
+    .banner {
+      margin: 0;
+      padding: 10px 20px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-bottom: 1px solid #f0c4bf;
+      font-size: 0.92rem;
+    }
+    .banner[hidden] { display: none; }
+
+    .state { padding: 28px 20px; color: var(--muted); }
+
+    #list { list-style: none; margin: 0; padding: 0; }
+
+    .report {
+      --place: #7b8794;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 20px 14px 17px;
+      border-left: 3px solid var(--place);
+      border-bottom: 1px solid var(--line);
+    }
+    .report:last-child { border-bottom: 0; }
+
+    .report-body { flex: 1; min-width: 0; }
+    .report-title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+    .place {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 1px 10px;
+      border-radius: 999px;
+      background: var(--place);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .place-none { background: #eceff3; color: var(--muted); }
+
+    .report-reporter { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
+    .report-desc { margin: 6px 0 0; font-size: 0.92rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .page { padding-top: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Laporan Kerusakan Fasilitas Kampus</h1>
+      <p>Laporkan fasilitas kelas yang rusak.</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel compose" aria-labelledby="form-title">
+        <h2 id="form-title">Kirim laporan baru</h2>
+        <form id="report-form" novalidate>
+          <div class="field">
+            <label for="title">Fasilitas yang rusak</label>
+            <input id="title" type="text" maxlength="200" required autocomplete="off"
+                   placeholder="Contoh: AC mati, proyektor rusak">
+          </div>
+          <div class="field">
+            <label for="location">Lokasi atau ruang</label>
+            <input id="location" type="text" maxlength="200" required autocomplete="off"
+                   placeholder="Contoh: TULT 15.11">
+          </div>
+          <div class="field">
+            <label for="reporter">Nama pelapor <span class="hint">(opsional)</span></label>
+            <input id="reporter" type="text" maxlength="100" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="description">Keterangan</label>
+            <textarea id="description" maxlength="2000" required
+                      placeholder="Jelaskan kerusakannya dan sejak kapan terjadi"></textarea>
+          </div>
+          <p id="form-error" class="form-error" role="alert"></p>
+          <button id="submit-btn" class="btn btn-primary" type="submit">Kirim laporan</button>
+        </form>
+      </section>
+
+      <section class="panel board" aria-labelledby="board-title">
+        <div class="board-head">
+          <h2 id="board-title">Daftar laporan</h2>
+          <span id="count"></span>
+        </div>
+        <p id="banner" class="banner" role="alert" hidden></p>
+        <p id="state" class="state">Memuat laporan…</p>
+        <ul id="list" aria-label="Daftar laporan kerusakan"></ul>
+      </section>
+    </div>
+
+    <p id="live" class="sr-only" role="status" aria-live="polite"></p>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Frontend memanggil backend lewat reverse proxy Nginx (same-origin):
+      // /api/reports  ->  http://backend:8000/reports
+      var API = '/api/reports';
+      var POLL_MS = 10000;
+
+      // Nama field JSON. Ubah di sini jika kontrak API tim memakai nama lain.
+      var FIELDS = {
+        title: 'title',
+        location: 'location',
+        reporter: 'reporter',
+        description: 'description'
+      };
+
+      var PLACE_COLORS = ['#1d6f8f', '#7a4fb5', '#b5651d', '#2e7d4f', '#b8365a', '#4d5bce'];
+
+      var els = {
+        form: document.getElementById('report-form'),
+        title: document.getElementById('title'),
+        location: document.getElementById('location'),
+        reporter: document.getElementById('reporter'),
+        description: document.getElementById('description'),
+        submit: document.getElementById('submit-btn'),
+        formError: document.getElementById('form-error'),
+        banner: document.getElementById('banner'),
+        state: document.getElementById('state'),
+        list: document.getElementById('list'),
+        count: document.getElementById('count'),
+        live: document.getElementById('live')
+      };
+
+      var reports = [];
+      var busy = false;
+      var loaded = false;
+
+      /* ---------- Util ---------- */
+
+      function placeColor(name) {
+        var key = name.trim().toLowerCase();
+        var hash = 0;
+        for (var i = 0; i < key.length; i++) {
+          hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+        }
+        return PLACE_COLORS[hash % PLACE_COLORS.length];
+      }
+
+      function str(value) {
+        return typeof value === 'string' ? value : '';
+      }
+
+      function announce(message) {
+        els.live.textContent = '';
+        window.setTimeout(function () { els.live.textContent = message; }, 50);
+      }
+
+      function showBanner(message) {
+        els.banner.textContent = message;
+        els.banner.hidden = false;
+      }
+
+      function hideBanner() {
+        els.banner.hidden = true;
+        els.banner.textContent = '';
+      }
+
+      // Pembungkus fetch: selalu melempar Error dengan pesan yang mudah dipahami.
+      async function request(url, options) {
+        var res;
+        try {
+          res = await fetch(url, options);
+        } catch (err) {
+          throw new Error('Tidak bisa terhubung ke server. Pastikan backend berjalan, lalu coba lagi.');
+        }
+
+        var data = null;
+        var text = await res.text();
+        if (text) {
+          try { data = JSON.parse(text); } catch (err) { data = null; }
+        }
+
+        if (!res.ok) {
+          var message = data && typeof data.error === 'string'
+            ? data.error
+            : 'Permintaan gagal (HTTP ' + res.status + ').';
+          throw new Error(message);
+        }
+        return data;
+      }
+
+      /* ---------- Render ---------- */
+
+      function render() {
+        els.list.textContent = '';
+
+        if (reports.length === 0) {
+          els.state.textContent = 'Belum ada laporan. Kirim laporan pertama lewat formulir.';
+          els.state.hidden = false;
+          els.count.textContent = '';
+          return;
+        }
+
+        els.state.hidden = true;
+        els.count.textContent = reports.length + ' laporan';
+
+        reports.forEach(function (report, index) {
+          var title = str(report[FIELDS.title]);
+          var location = str(report[FIELDS.location]);
+          var reporter = str(report[FIELDS.reporter]);
+          var description = str(report[FIELDS.description]);
+
+          var li = document.createElement('li');
+          li.className = 'report';
+          if (location) li.style.setProperty('--place', placeColor(location));
+
+          var body = document.createElement('div');
+          body.className = 'report-body';
+
+          var h3 = document.createElement('h3');
+          h3.className = 'report-title';
+          h3.textContent = title;
+          body.appendChild(h3);
+
+          var place = document.createElement('span');
+          place.className = 'place' + (location ? '' : ' place-none');
+          place.textContent = location || 'Lokasi tidak disebutkan';
+          body.appendChild(place);
+
+          if (reporter) {
+            var who = document.createElement('p');
+            who.className = 'report-reporter';
+            who.textContent = 'Dilaporkan oleh ' + reporter;
+            body.appendChild(who);
+          }
+
+          if (description) {
+            var desc = document.createElement('p');
+            desc.className = 'report-desc';
+            desc.textContent = description;
+            body.appendChild(desc);
+          }
+
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn btn-delete';
+          del.textContent = 'Hapus';
+          del.setAttribute('aria-label', 'Hapus laporan: ' + title);
+          del.disabled = busy;
+          del.addEventListener('click', function () { deleteReport(index, title); });
+
+          li.appendChild(body);
+          li.appendChild(del);
+          els.list.appendChild(li);
+        });
+      }
+
+      function setBusy(value) {
+        busy = value;
+        els.submit.disabled = value;
+        els.submit.textContent = value ? 'Memproses…' : 'Kirim laporan';
+        var buttons = els.list.querySelectorAll('button');
+        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = value;
+      }
+
+      /* ---------- API actions ---------- */
+
+      async function loadReports(silent) {
+        if (!silent && !loaded) {
+          els.state.textContent = 'Memuat laporan…';
+          els.state.hidden = false;
+        }
+        try {
+          var data = await request(API, { headers: { 'Accept': 'application/json' } });
+          if (!Array.isArray(data)) {
+            throw new Error('Respons server tidak sesuai: diharapkan daftar laporan.');
+          }
+          reports = data;
+          loaded = true;
+          hideBanner();
+          render();
+        } catch (err) {
+          showBanner(err.message);
+          if (!loaded) {
+            els.state.textContent = 'Daftar laporan belum bisa dimuat.';
+            els.state.hidden = false;
+          }
+        }
+      }
+
+      async function addReport(event) {
+        event.preventDefault();
+        if (busy) return;
+
+        var body = {};
+        body[FIELDS.title] = els.title.value.trim();
+        body[FIELDS.location] = els.location.value.trim();
+        body[FIELDS.reporter] = els.reporter.value.trim();
+        body[FIELDS.description] = els.description.value.trim();
+
+        // Backend mewajibkan title, location, dan description (reporter opsional).
+        var required = [
+          { el: els.title, key: FIELDS.title, message: 'Nama fasilitas yang rusak wajib diisi.' },
+          { el: els.location, key: FIELDS.location, message: 'Lokasi atau ruang wajib diisi.' },
+          { el: els.description, key: FIELDS.description, message: 'Keterangan wajib diisi.' }
+        ];
+        for (var i = 0; i < required.length; i++) {
+          if (!body[required[i].key]) {
+            els.formError.textContent = required[i].message;
+            required[i].el.focus();
+            return;
+          }
+        }
+        els.formError.textContent = '';
+
+        var sentTitle = body[FIELDS.title];
+        setBusy(true);
+        try {
+          await request(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          els.form.reset();
+          els.title.focus();
+          await loadReports(true);
+          announce('Laporan "' + sentTitle + '" terkirim.');
+        } catch (err) {
+          els.formError.textContent = err.message;
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function deleteReport(index, title) {
+        if (busy) return;
+        setBusy(true);
+        try {
+          await request(API + '?index=' + encodeURIComponent(index), { method: 'DELETE' });
+          await loadReports(true);
+          announce('Laporan "' + title + '" dihapus.');
+        } catch (err) {
+          // Muat ulang dulu agar indeks sinkron (mis. laporan sudah dihapus pengguna lain).
+          await loadReports(true);
+          showBanner(err.message);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      /* ---------- Init ---------- */
+
+      els.form.addEventListener('submit', addReport);
+
+      loadReports(false);
+
+      // Muat ulang berkala agar perubahan dari pengguna lain muncul tanpa refresh manual.
+      window.setInterval(function () {
+        if (!busy && !document.hidden) loadReports(true);
+      }, POLL_MS);
+    })();
+  </script>
+</body>
+</html>
