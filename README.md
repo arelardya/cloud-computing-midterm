@@ -12,7 +12,7 @@ Case 8: **Laporan Kerusakan Fasilitas Kampus (Facility Issue Reporting)**. Stude
 |---|---|---|---|
 | A | Farrel (confirm full submission name) | TBD | Backend + initial repo setup |
 | B | Ovi | 101012300191 | Frontend |
-| C | TBD | TBD | Docker, storage, networking |
+| C | Rizaldi | 101012300319| Docker, storage, networking |
 | D | TBD | TBD | Jenkins, webhook, deployment |
 
 Farrel owns the backend. The other three roles are awaiting team assignment.
