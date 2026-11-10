@@ -5,3 +5,5 @@ github
 credentials-binding
 timestamper
 plain-credentials
+
+pipeline-stage-view
