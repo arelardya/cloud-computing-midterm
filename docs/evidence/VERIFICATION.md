@@ -32,6 +32,6 @@ Data pada screenshot merupakan record uji, yang sudah dihapus setelah pengujian.
 
 - Validasi Jenkinsfile dan build pada server Jenkins sebenarnya.
 - Konfigurasi webhook dan bukti push main memicu auto-deploy.
-- Nama/NIM yang belum diisi dan rekaman video presentasi 5–8 menit.
+- Rekaman video presentasi 5–8 menit. Nama/NIM seluruh anggota sudah dilengkapi di README.
 
 Lima stage sudah ada dalam kode; hasil tes lokal tidak dianggap sebagai bukti bahwa Jenkins/webhook telah berjalan.

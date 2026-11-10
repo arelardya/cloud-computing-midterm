@@ -8,12 +8,12 @@ Frontend, backend, dan Docker sudah terintegrasi dan diuji. Jenkinsfile sudah di
 
 | Nama / GitHub | NIM | Bagian |
 |---|---|---|
-| Farrel Ardya Ghalyndra / arelardya | BELUM DIISI | Backend, setup repo, integrasi |
-| Ovi / oviorlanda | 101012300191 | Frontend HTML/JS |
-| Rizaldi / flyingsundaman | 101012300319 | Docker, Nginx, network, storage |
-| Faustin Ryden Boky / rydenboky | BELUM DIISI | Jenkins CI/CD |
+| Farrel Ardya Ghalyndra / arelardya | 101012330102 | Backend, setup repo, integrasi |
+| Ovi Orlanda Br Ginting / oviorlanda | 101012300191 | Frontend HTML/JS |
+| Muhammad Rizaldi Shidiq / flyingsundaman | 101012300319 | Docker, Nginx, network, storage |
+| Faustin Ryden Boky / rydenboky | 101012300254 | Jenkins CI/CD |
 
-Lengkapi nama lengkap dan NIM sebelum dikumpulkan.
+Nama lengkap dan NIM seluruh anggota sudah terisi.
 
 ## Arsitektur
 
@@ -114,7 +114,7 @@ File wajib yang hilang atau health check yang gagal membuat build gagal. Build b
 
 - [Skenario video 5–8 menit](docs/DEMO.md): UI/API, persistensi saat backend dihapus, bind mount, serta push GitHub sampai auto-deploy.
 - [Hasil pengujian dan screenshot](docs/evidence/VERIFICATION.md).
-- Lengkapi nama/NIM, URL Jenkins, bukti webhook/build, dan tautan video sebelum submit LMS.
+- Lengkapi URL Jenkins, bukti webhook/build, dan tautan video sebelum submit LMS.
 
 **Link video demo:** BELUM DIISI.
 
