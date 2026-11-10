@@ -1,101 +1,126 @@
-# Cloud Computing Midterm
+# Laporan Kerusakan Fasilitas Kampus
 
-Group B — Case 8: Facility Issue Reporting (Laporan Kerusakan Fasilitas Kampus). The revised Python backend is implemented and tested locally. Frontend and Docker integration remain; the existing Jenkinsfile still needs to be updated by its owner for the new case.
+Kelompok B — Cloud Computing UTS, studi kasus 8. Aplikasi menerima laporan fasilitas rusak, menampilkan daftar laporan, dan menghapus laporan yang sudah selesai.
 
-## Selected case
+Frontend, backend, dan Docker sudah terintegrasi dan diuji. Jenkinsfile sudah disesuaikan menjadi lima stage; konfigurasi server Jenkins, webhook, dan bukti push-to-deploy masih menunggu akses server. Lihat [hasil pengujian](docs/evidence/VERIFICATION.md).
 
-Case 8: **Laporan Kerusakan Fasilitas Kampus (Facility Issue Reporting)**. Students submit reports such as a broken AC or projector, view the report list, and delete resolved reports. The backend uses `/reports`, stores `facility_reports.json`, and expects the Docker named volume `facility-data`.
+## Anggota dan kontribusi
 
-## Team
+| Nama / GitHub | NIM | Bagian |
+|---|---|---|
+| Farrel Ardya Ghalyndra / arelardya | BELUM DIISI | Backend, setup repo, integrasi |
+| Ovi / oviorlanda | 101012300191 | Frontend HTML/JS |
+| Rizaldi / flyingsundaman | 101012300319 | Docker, Nginx, network, storage |
+| Faustin Ryden Boky / rydenboky | BELUM DIISI | Jenkins CI/CD |
 
-| Slot | Name | NIM | Role |
-|---|---|---|---|
-| A | Farrel (confirm full submission name) | TBD | Backend + initial repo setup |
-| B | Ovi | 101012300191 | Frontend |
-| C | Rizaldi | 101012300319| Docker, storage, networking |
-| D | TBD | TBD | Jenkins, webhook, deployment |
+Lengkapi nama lengkap dan NIM sebelum dikumpulkan.
 
-Farrel owns the backend. The other three roles are awaiting team assignment.
-
-## Run the backend locally
-
-Requires Python 3.10 or newer; there are no third-party dependencies. From the repository folder:
-
-```sh
-DATA_DIR=./data PORT=8000 python3 app.py
-```
-
-The API listens on port 8000. Open `http://localhost:8000/reports` to see the JSON list. Stop it with Ctrl+C. The local `data/` folder is ignored by Git. Restart with the same directory to retain records.
-
-Run the tests from a separate terminal:
-
-```sh
-python3 -m unittest discover -s tests -v
-```
-
-See [backend usage and walkthrough](docs/BACKEND.md) for request examples, design notes, and integration instructions.
-
-## Plan and shared decisions
-
-- [Four-person work plan](docs/TEAM_PLAN.md): ownership, acceptance checks, and schedule.
-- [Backend usage and walkthrough](docs/BACKEND.md): local setup, API examples, and handoff.
-- [Proposed API and integration contract](docs/CONTRACT.md): agree before coding.
-- [GitHub setup](docs/GITHUB_SETUP.md): publish, invite collaborators, and use branches.
-- [Demo and submission checklist](docs/DEMO.md): evidence required for the grade.
-- [Message to send your group](docs/GROUP_MESSAGE.md): ready to adapt and send yourself.
-
-## Target architecture
+## Arsitektur
 
 ```mermaid
 flowchart LR
-  User[Browser] -->|HTTP on host port 8080| Nginx[frontend: Nginx]
-  Nginx -->|/api/reports forwarded to backend:8000/reports| Python[backend: Python app.py]
-  Host[Host frontend folder] -->|Bind mount| Nginx
-  Python -->|JSON file| Volume[(facility-data named volume)]
-  GitHub[GitHub main push] -->|Webhook| Jenkins[Jenkins]
-  Jenkins -->|Checkout, Syntax Check, Build Image, Automated Deployment, Health Check| Docker[Docker Compose host]
+    Browser -->|localhost:18080| Frontend[frontend: Nginx]
+    Host[Folder frontend di host] -->|Bind mount read-only| Frontend
+    Frontend -->|/api/reports ke backend:8000/reports| Backend[backend: Python]
+    Backend -->|facility_reports.json| Volume[(Named volume: facility-data)]
+    GitHub[GitHub main] -->|Push webhook| Jenkins[Jenkins]
+    Jenkins -->|Lima stage pipeline| Docker[Docker Compose pada agent facility-docker]
 ```
 
-Both app services will join the custom bridge network `app-net`. Backend traffic stays inside the Docker network; only Nginx needs a published app port. Nginx resolves `backend` through Docker DNS; browser JavaScript calls a same-origin URL.
+Kedua service berada di custom bridge network `app-net`. Backend tidak memublikasikan port ke host. Browser mengakses API melalui Nginx; DNS Docker `backend` digunakan oleh Nginx. Nginx melakukan resolusi ulang DNS setelah container backend diganti.
 
-## Required final files
+## Menjalankan aplikasi
 
-| File | Owner |
-|---|---|
-| `app.py` | Backend |
-| `frontend/index.html` | Frontend |
-| `Dockerfile`, `docker-compose.yml`, `nginx.conf`, `.dockerignore` | Docker |
-| `Jenkinsfile` | Jenkins |
-| `README.md`, evidence, demo | All four, each documents their part |
+Prasyarat: Git, Docker Engine/Desktop yang sedang berjalan, dan Docker Compose v2 dengan dukungan `up --wait` serta `--wait-timeout`. Untuk Windows, gunakan Docker Desktop dengan Linux containers dan terminal WSL.
 
-The assignment names `index.html` without specifying a directory; this proposed layout keeps the bind-mounted frontend folder separate. Use the root instead if the lecturer requires that exact layout.
+```sh
+git clone https://github.com/arelardya/cloud-computing-midterm.git
+cd cloud-computing-midterm
+docker compose up -d --build --wait --wait-timeout 90
+```
 
-## Handoff after the case change
+Repo private: login GitHub dan terima undangan kolaborator terlebih dahulu.
 
-The backend now expects `title`, `location`, and `description` (required), plus optional `reporter`. See [the API contract](docs/CONTRACT.md) for examples. Frontend should use `/api/reports`; Nginx should forward that to `backend:8000/reports`. Docker should mount `facility-data` at `/var/lib/backend_data`.
+Buka **http://localhost:18080**. Untuk menghentikan aplikasi tanpa menghapus data:
 
-The existing Jenkinsfile still refers to `/tasks`, `team-task-data`, and container port 5000. Its owner must align these with `/reports`, `facility-data`, and backend port 8000, or explicitly configure a different PORT. Its current skip-on-missing-file behavior and webhook setup still need verification. The backend revision does not complete that integration.
+```sh
+docker compose down
+```
 
-Old `tasks.json` data is left untouched and is not loaded as facility reports. No automatic migration is performed.
+Jika port 18080 sudah digunakan, jalankan `APP_PORT=18081 docker compose up -d` lalu buka port tersebut. Gunakan nilai APP_PORT yang sama pada perintah Compose berikutnya. Untuk akses dari perangkat lain, konfigurasi binding/host secara sengaja; default aplikasi hanya dipublikasikan pada loopback host.
 
-## Completion status
+## API dan penyimpanan
 
-- [x] Select case 8 for Group B
-- [ ] Confirm exact deadline
-- [ ] Add four names/NIMs and assign owners
-- [ ] Agree on API contract and deployment host
-- [ ] Implement and verify all four roles
-- [x] Implement backend and verify local API behavior
-- [ ] Add verified full-stack and Jenkins installation instructions
-- [ ] Record a 5–8 minute demo and add the video link
-- [ ] Submit the repository link, README, and demo through the required campus channel
+- `GET /reports`: daftar laporan, HTTP 200.
+- `POST /reports`: tambah laporan, HTTP 201.
+- `DELETE /reports?index=0`: hapus laporan berdasarkan posisi daftar, HTTP 200.
+- Kesalahan input: 400; path/index tidak ditemukan: 404; file data bermasalah: 500.
 
-## Reference documentation
+Browser memakai `/api/reports`, yang diproksikan ke `/reports` pada backend. Contoh request melalui Nginx:
 
-- Docker Compose networking: https://docs.docker.com/compose/how-tos/networking/
-- Docker Compose volumes: https://docs.docker.com/reference/compose-file/volumes/
-- Bind mounts: https://docs.docker.com/engine/storage/bind-mounts/
-- Declarative Jenkins Pipeline: https://www.jenkins.io/doc/book/pipeline/syntax/
-- GitHub push trigger: https://www.jenkins.io/doc/pipeline/steps/params/pipelinetriggers/
+```sh
+curl -i http://localhost:18080/api/reports
+curl -i -X POST http://localhost:18080/api/reports \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"AC mati","location":"A101","description":"AC tidak menyala","reporter":"Kelompok B"}'
+curl -i -X DELETE 'http://localhost:18080/api/reports?index=0'
+```
 
-The source assignment is the supplied Cloud Computing Chunin Exam PDF. Do not put credentials, runtime JSON data, or the assignment PDF in Git unless you intend to share them.
+`title`, `location`, dan `description` wajib diisi; `reporter` opsional. Detail bentuk JSON dan batas kolom ada di [kontrak API](docs/CONTRACT.md). Data disimpan di `/var/lib/backend_data/facility_reports.json` pada named volume `facility-data`. Satu proses backend per volume; indeks DELETE harus berasal dari daftar terbaru.
+
+## Bukti volume dan bind mount
+
+1. Tambahkan laporan lewat UI.
+2. Jalankan perintah berikut tanpa menghapus volume:
+
+```sh
+docker compose rm -s -f backend
+docker compose up -d --wait --wait-timeout 90 backend
+```
+
+3. Muat ulang UI; laporan harus tetap ada. Nginx tidak perlu direstart.
+4. Ubah teks pada `frontend/index.html`, lalu refresh browser. Perubahan tampil tanpa build image karena folder itu di-bind-mount read-only ke Nginx. Kembalikan perubahan latihan bila diperlukan.
+
+`docker compose down -v` menghapus data dan bukan bagian deployment atau demo persistensi.
+
+## Pengujian
+
+Python lokal memerlukan versi 3.10+; tidak ada dependency pip. Pemeriksaan JavaScript memerlukan Node.js.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 scripts/check_frontend.py
+python3 scripts/health_check.py http://127.0.0.1:18080
+python3 scripts/integration_check.py
+```
+
+Tes integrasi membuat stack, volume, network, dan port terpisah yang bersifat sementara. Tes memeriksa API melalui Nginx, validasi, bind mount tanpa restart, penghapusan/pembuatan ulang backend, persistensi, DNS, dan kegagalan health check. Hanya resource tes tersebut yang dibersihkan otomatis.
+
+Backend dapat dijalankan tanpa Docker untuk pengembangan: `DATA_DIR=./data PORT=8000 python3 app.py`. Endpoint langsungnya `http://localhost:8000/reports`.
+
+## Jenkins CI/CD
+
+Ikuti [setup Jenkins](docs/JENKINS_SETUP.md). Pipeline memiliki lima stage:
+
+1. Checkout branch main.
+2. Syntax Check: Python, JavaScript, unit tests, dan konfigurasi Compose.
+3. Build Image.
+4. Automated Deployment memakai Compose dan volume yang sama.
+5. Health Check: halaman frontend dan JSON API lewat Nginx, dengan batas waktu dan retry.
+
+File wajib yang hilang atau health check yang gagal membuat build gagal. Build bersamaan dinonaktifkan. Agent Jenkins harus berlabel `facility-docker`, berada pada host Docker yang sama, dan menyediakan Git, Python, Node.js, serta Docker Compose. Workspace yang dipakai bind mount harus tetap ada dan tidak dibersihkan setelah build.
+
+## Demo dan pengumpulan
+
+- [Skenario video 5–8 menit](docs/DEMO.md): UI/API, persistensi saat backend dihapus, bind mount, serta push GitHub sampai auto-deploy.
+- [Hasil pengujian dan screenshot](docs/evidence/VERIFICATION.md).
+- Lengkapi nama/NIM, URL Jenkins, bukti webhook/build, dan tautan video sebelum submit LMS.
+
+**Link video demo:** BELUM DIISI.
+
+## Referensi
+
+- [Docker Compose networking](https://docs.docker.com/compose/how-tos/networking/)
+- [Docker volumes](https://docs.docker.com/reference/compose-file/volumes/)
+- [Jenkins Pipeline](https://www.jenkins.io/doc/book/pipeline/syntax/)
+- [Jenkins GitHub plugin dan webhook](https://plugins.jenkins.io/github/)

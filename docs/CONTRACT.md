@@ -7,7 +7,7 @@ Group B selected case 8, Laporan Kerusakan Fasilitas Kampus. The backend impleme
 | Item | Proposed value |
 |---|---|
 | Backend service / listen address | `backend`, `0.0.0.0:8000` |
-| Frontend service / published address | `frontend`, host `http://localhost:8080` → Nginx port 80 |
+| Frontend service / published address | `frontend`, host `http://localhost:18080` → Nginx port 80 |
 | Custom bridge network | `app-net` |
 | Named volume | `facility-data` |
 | Data file inside backend | `/var/lib/backend_data/facility_reports.json` |
@@ -71,4 +71,4 @@ Write UTF-8 JSON to the volume path; initialize an absent file only. Use a lock 
 
 ## Case-change compatibility
 
-`/tasks` is no longer supported and returns 404. The backend opens `facility_reports.json` only; existing `tasks.json` is left untouched. Do not reuse old task fixtures as reports. The existing Jenkinsfile still needs its old paths, volume, and port updated by its owner.
+`/tasks` is no longer supported and returns 404. The backend opens `facility_reports.json` only; existing `tasks.json` is left untouched. Do not reuse old task fixtures as reports. The integrated Jenkinsfile now deploys this stack and checks `/api/reports` through Nginx on APP_PORT (default 18080). Live Jenkins/webhook verification remains pending server access.

@@ -13,6 +13,10 @@ Target recording length: 5–8 minutes. Aim for about 6 minutes 30 seconds.
 
 Allow extra time up to 8 minutes for an uncut build. Rehearse the whole path before recording; use genuine logs and evidence from your actual deployment.
 
+## Current rehearsal (10 November)
+
+The local app is at `http://localhost:18080`. API, bind mount, container-removal persistence, and browser flows passed integration tests. Use README.md for commands. Jenkins/webhook footage and complete video still require the server access that will be provided later. Do not describe a manual Docker deployment as webhook-triggered CI/CD.
+
 ## Before recording
 
 - [ ] Clean clone can start using the README instructions.

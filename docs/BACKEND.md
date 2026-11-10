@@ -49,7 +49,7 @@ python3 -m unittest discover -s tests -v
 
 Seven tests exercise real HTTP requests, covering CRUD, normalization, invalid bodies and indices, status codes, persistence across a server restart and fresh interpreter, corrupt-file preservation, concurrent POST requests, and the new storage filename with the old `/tasks` route rejected. They use temporary directories and an ephemeral loopback port; demo data is not touched.
 
-Result on 8 November 2026: all seven tests passed using Python 3.14. The declared minimum of Python 3.10 has not been separately tested. Containerized persistence, frontend integration, and Jenkins deployment remain to be tested after those components are implemented.
+Result on 10 November 2026: all seven tests passed using Python 3.14 locally and Python 3.11 in the backend image. The declared minimum of Python 3.10 has not been separately tested. Frontend and Docker persistence integration passed; live Jenkins deployment remains pending server access. See evidence/VERIFICATION.md.
 
 ## How the code works
 
@@ -80,6 +80,6 @@ Local rehearsal: add a recognizable report, stop the process, restart it with th
 
 Reports require `title`, `location`, and `description`; `reporter` is optional. Old `assignee` and `note` fields are no longer accepted. Existing `tasks.json` is not modified or imported. `/tasks` now returns 404; the only application resource is `/reports`.
 
-The Jenkinsfile in the current repository still targets the old case. Its owner needs to update the health-check route, volume, and port before integration. The backend retains port 8000 and the existing DATA_DIR configuration.
+The integrated Jenkinsfile uses the reports API through Nginx. Compose keeps the backend internal on port 8000 and publishes Nginx on 18080 by default. DATA_DIR remains unchanged. See JENKINS_SETUP.md for the remaining server configuration.
 
 Walk through `handle_api`, `validate_report`, and `ReportStore` so you can explain the request-to-file flow and answer questions.

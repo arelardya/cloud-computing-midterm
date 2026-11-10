@@ -1,5 +1,7 @@
 # Four-person work plan
 
+Current status (10 November): frontend/backend/Docker integrated and tested; Jenkins server/webhook access pending. The original schedule below is retained as the initial plan, not a claim of completion. Current instructions: README.md and docs/JENKINS_SETUP.md.
+
 ## Scope
 
 Build one small fullstack app using Python, plain HTML/JS, Nginx, Docker Compose, JSON persistence in a named volume, and a GitHub-triggered Jenkins pipeline. Avoid adding authentication, a database server, a JS framework, or extra features before the required demo works.
@@ -8,7 +10,7 @@ The rubric gives backend 20%, frontend 15%, Docker/storage 25%, Jenkins 25%, and
 
 ## Ownership and definition of done
 
-Confirmed owner: Farrel takes role A (backend) and initial repo setup. Roles B/C/D remain open. Group B selected case 8, Facility Issue Reporting, on 8 November 2026. Use `/reports`, `facility_reports.json`, and named volume `facility-data`; refer to the updated CONTRACT.md.
+Confirmed owner: Farrel takes role A (backend) and initial repo setup. Frontend: Ovi (oviorlanda); Docker: Rizaldi (flyingsundaman); Jenkins: rydenboky. Group B selected case 8, Facility Issue Reporting, on 8 November 2026. Use `/reports`, `facility_reports.json`, and named volume `facility-data`; refer to the updated CONTRACT.md.
 
 | Role | Files / responsibility | Acceptance checks | Documentation / demo contribution |
 |---|---|---|---|

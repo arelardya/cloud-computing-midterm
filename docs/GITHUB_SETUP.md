@@ -1,6 +1,6 @@
 # GitHub setup and team workflow
 
-Status: published at https://github.com/arelardya/cloud-computing-midterm as a private repository on branch `main`. The plan and locally tested backend are pushed. Collaborator invitations remain to be completed.
+Status: published at https://github.com/arelardya/cloud-computing-midterm as a private repository on branch `main`. All three collaborators have been invited. Frontend/backend/Docker integration is complete in the integration changes; see README.md for current status.
 
 ## Publish
 
@@ -42,6 +42,8 @@ Use a different name if it already exists. Verify the repo contents and visibili
 Jenkins should deploy the `main` branch. The Jenkins owner configures the job's SCM branch accordingly and verifies a feature-branch push does not deploy. The final demonstration must show an actual main-branch push/merge causing the webhook-triggered pipeline.
 
 ## Jenkins handoff
+
+Current setup instructions are in [JENKINS_SETUP.md](JENKINS_SETUP.md).
 
 The PDF requires a PAT and specifies classic-token `repo` and `admin:repo_hook` scopes. The account owner creates it and stores it in Jenkins Credentials as the assignment describes. The Jenkins owner records the credential ID in setup instructions, never the token value. Configure a reachable `/github-webhook/` endpoint, validate delivery, and keep webhook secrets in credential/configuration storage. A local-only Jenkins URL is not reachable from GitHub without an appropriate reachable host or tunnel.
 
