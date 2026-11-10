@@ -11,7 +11,7 @@ from urllib.error import URLError
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def prepare(state):
+def prepare(state, pat_file=None):
     state = state.resolve()
     if state == ROOT or ROOT in state.parents:
         raise ValueError('Jenkins state/secrets must be outside the repository')
@@ -26,7 +26,11 @@ def prepare(state):
         file.chmod(0o600)
     token_file = secret_dir / 'github-token'
     if not token_file.exists():
-        token = subprocess.check_output(['gh', 'auth', 'token'], text=True).strip()
+        if pat_file is None:
+            raise ValueError('First setup requires --pat-file pointing to a classic PAT outside Git')
+        token = pat_file.read_text().strip()
+        if not token.startswith('ghp_'):
+            raise ValueError('A GitHub classic PAT is required')
         token_file.write_text(token)
     token_file.chmod(0o600)
     login = subprocess.check_output(['gh', 'api', 'user', '--jq', '.login'], text=True).strip()
@@ -39,8 +43,9 @@ def prepare(state):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--state-dir', type=Path, required=True)
+    parser.add_argument('--pat-file', type=Path, help='Classic PAT file, required only for first setup')
     args = parser.parse_args()
-    env = {**os.environ, **prepare(args.state_dir)}
+    env = {**os.environ, **prepare(args.state_dir, args.pat_file)}
     network = subprocess.run(['docker', 'network', 'inspect', 'app-net'],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if network.returncode != 0:

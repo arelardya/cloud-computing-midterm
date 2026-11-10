@@ -115,7 +115,7 @@ File wajib yang hilang atau health check yang gagal membuat build gagal. Build b
 - [Skenario video 5–8 menit](docs/DEMO.md): UI/API, persistensi saat backend dihapus, bind mount, serta push GitHub sampai auto-deploy.
 - [Hasil pengujian dan screenshot](docs/evidence/VERIFICATION.md).
 - Tambahkan tautan video, pastikan akses dosen, dan submit LMS.
-- Untuk mengikuti panduan kelas persis, ganti credential GitHub CLI OAuth yang sekarang berfungsi dengan PAT classic di Jenkins Credentials; lihat panduan setup.
+- Credential Jenkins sudah memakai PAT classic dengan scope `repo` dan `admin:repo_hook`, berlaku sampai 10 Desember 2026. Nilai token tidak disimpan di repo.
 
 **Link video demo:** BELUM DIISI.
 

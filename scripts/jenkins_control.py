@@ -65,7 +65,8 @@ def publish_hook(state):
     suffix = '/' + str(hook['id']) if hook else ''
     result = subprocess.run(['gh', 'api', '--method', 'PATCH' if hook else 'POST',
                              'repos/arelardya/cloud-computing-midterm/hooks' + suffix, '--input', '-'],
-                            input=json.dumps(payload), text=True, capture_output=True, check=True)
+                            input=json.dumps(payload), text=True, capture_output=True, check=True,
+                            env={**os.environ, 'GH_TOKEN': (state / 'secrets/github-token').read_text().strip()})
     response = json.loads(result.stdout)
     public = {'id': response['id'], 'url': url, 'active': response['active']}
     record.write_text(json.dumps(public, indent=2) + '\n')

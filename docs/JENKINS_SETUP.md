@@ -10,10 +10,10 @@ Dari folder repo, tentukan direktori state **di luar repo**. Contoh Bash:
 
 ```sh
 FACILITY_STATE="$(pwd)/../../work/facility-jenkins"
-python3 scripts/start_jenkins.py --state-dir "$FACILITY_STATE"
+python3 scripts/start_jenkins.py --state-dir "$FACILITY_STATE" --pat-file /PATH/PRIVAT/github-pat
 ```
 
-Script membuat password admin dan webhook secret acak, membaca credential GitHub melalui `gh auth token`, dan menyimpannya di direktori state dengan permission terbatas. Tidak ada secret yang disimpan di Git. Direktori home Jenkins dipasang pada absolute path yang sama di host dan container sehingga bind mount frontend dari workspace tetap valid.
+Saat instalasi pertama, buat PAT classic dengan scope repo dan admin:repo_hook pada akun GitHub pemilik repo. Simpan nilainya dalam file privat di luar repo dan berikan melalui --pat-file. Script membuat password admin dan webhook secret acak, lalu menyimpan credential dalam direktori state dengan permission terbatas. Restart instalasi yang sama cukup memakai --state-dir; PAT tidak perlu dimasukkan ulang. Tidak ada secret yang disimpan di Git. Direktori home Jenkins dipasang pada absolute path yang sama di host dan container sehingga bind mount frontend dari workspace tetap valid.
 
 Image menginstal plugin melalui `jenkins/plugins.txt`. Bootstrap `jenkins/init.groovy` membuat admin dengan autentikasi aktif, satu executor berlabel `facility-docker`, credential `github-cloud-midterm`, verifikasi HMAC SHA-256 webhook, dan job Pipeline-from-SCM untuk `*/main`. Bootstrap hanya berlaku pada instance baru; marker mencegah penimpaan user/credential pada restart.
 
@@ -78,7 +78,16 @@ Hasil build, trigger webhook, serta commit yang diuji dicatat di [evidence/VERIF
 
 ## Jenis credential sesuai panduan kelas
 
-Integrasi teruji memakai token login GitHub CLI (OAuth), bukan PAT classic baru. Panduan kelas meminta PAT classic dengan scope repo dan admin:repo_hook. Untuk memenuhi jenis token tersebut, buat PAT di akun GitHub sendiri, lalu pada Manage Jenkins → Credentials → System → Global credentials → github-cloud-midterm → Update, ganti password dengan PAT (username tetap akun GitHub pemilik token). Jangan mengubah credential ID. Setelah itu jalankan build dan push uji lagi. Token tidak perlu dikirim melalui chat atau dimasukkan ke repo.
+Credential `github-cloud-midterm` sudah diganti menjadi **PAT classic** milik arelardya dengan scope `repo` dan `admin:repo_hook`, kedaluwarsa 10 Desember 2026. Webhook publisher juga memakai PAT yang sama. Metadata tanpa token tersedia pada [evidence/github-pat.json](evidence/github-pat.json).
+
+Untuk mengganti PAT setelah kedaluwarsa, buat PAT classic baru di GitHub lalu simpan sementara ke file privat di luar repo. Jalankan:
+
+```sh
+python3 scripts/install_jenkins_pat.py --state-dir "$FACILITY_STATE" --token-file /PATH/PRIVAT/github-pat-baru
+python3 scripts/jenkins_control.py --state-dir "$FACILITY_STATE" publish-hook
+```
+
+Script memeriksa tipe token, akun, dan scope melalui API GitHub; memperbarui credential Jenkins tanpa mencetak secret; lalu menghapus file sementara setelah berhasil. Credential ID tetap sama. Setelah itu lakukan push uji. Jangan memasukkan token ke chat, screenshot, video, atau Git.
 
 ## Bukti run yang sudah selesai
 

@@ -1,0 +1,10 @@
+{
+  "type": "PAT classic",
+  "account": "arelardya",
+  "scopes": [
+    "admin:repo_hook",
+    "repo"
+  ],
+  "expiration": "2026-12-10 10:21:28 UTC",
+  "jenkins_credential_id": "github-cloud-midterm"
+}
