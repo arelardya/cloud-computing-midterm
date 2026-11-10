@@ -54,4 +54,10 @@ Data ringkas dari API Jenkins: [jenkins-build-2.json](jenkins-build-2.json).
 - Repo dan video dapat diakses dosen; submit ke LMS.
 PAT classic sesuai panduan sudah terpasang pada credential Jenkins `github-cloud-midterm`. Scope yang diverifikasi lewat GitHub API: `repo` dan `admin:repo_hook`; kedaluwarsa 10 Desember 2026. Konfigurasi webhook berhasil diperbarui memakai PAT ini. Lihat [metadata tanpa secret](github-pat.json).
 
+## Verifikasi ulang dengan PAT classic
+
+Build **#4 SUCCESS**, otomatis dipicu push commit `bb6bd19`, setelah credential Jenkins diganti ke PAT classic. Seluruh lima stage lolos. Credential aktif pada Jenkins diverifikasi bertipe PAT classic dan cocok dengan secret lokal, tanpa mencetak nilainya. API GitHub mengonfirmasi scope `repo` dan `admin:repo_hook`; pembaruan webhook memakai PAT juga berhasil.
+
+Bukti API: [jenkins-pat-build-4.json](jenkins-pat-build-4.json). Tidak ada token di dalam berkas bukti.
+
 Nama/NIM seluruh anggota sudah dilengkapi di README.

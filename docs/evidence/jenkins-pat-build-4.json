@@ -1,0 +1,49 @@
+{
+  "build": 4,
+  "result": "SUCCESS",
+  "url": "http://localhost:18082/job/cloud-midterm/4/",
+  "timestamp": 1794306223271,
+  "commit": "bb6bd19c8bee53097b609180f27140477dd95cac",
+  "causes": [
+    {
+      "_class": "com.cloudbees.jenkins.GitHubPushCause",
+      "shortDescription": "Started by GitHub push by arelardya"
+    }
+  ],
+  "credential": {
+    "type": "PAT classic",
+    "account": "arelardya",
+    "scopes": [
+      "admin:repo_hook",
+      "repo"
+    ],
+    "expiration": "2026-12-10 10:21:28 UTC",
+    "jenkins_credential_id": "github-cloud-midterm"
+  },
+  "stages": [
+    {
+      "name": "Checkout",
+      "status": "SUCCESS"
+    },
+    {
+      "name": "Syntax Check",
+      "status": "SUCCESS"
+    },
+    {
+      "name": "Build Image",
+      "status": "SUCCESS"
+    },
+    {
+      "name": "Automated Deployment",
+      "status": "SUCCESS"
+    },
+    {
+      "name": "Health Check",
+      "status": "SUCCESS"
+    },
+    {
+      "name": "Declarative: Post Actions",
+      "status": "SUCCESS"
+    }
+  ]
+}

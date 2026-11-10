@@ -2,7 +2,7 @@
 
 Kelompok B — Cloud Computing UTS, studi kasus 8. Aplikasi menerima laporan fasilitas rusak, menampilkan daftar laporan, dan menghapus laporan yang sudah selesai.
 
-Frontend, backend, dan Docker sudah terintegrasi dan diuji. Jenkins lokal khusus proyek aktif di port 18082. Build #2 dipicu GitHub push dan SUCCESS pada kelima stage; tampilan ter-update dan data bertahan. Bukti API dan screenshot tersedia pada hasil pengujian. Lihat [hasil pengujian](docs/evidence/VERIFICATION.md).
+Frontend, backend, dan Docker sudah terintegrasi dan diuji. Jenkins lokal khusus proyek aktif di port 18082. Build #4 memakai PAT classic, dipicu GitHub push, dan SUCCESS pada kelima stage; tampilan ter-update dan data bertahan. Bukti API dan screenshot tersedia pada hasil pengujian. Lihat [hasil pengujian](docs/evidence/VERIFICATION.md).
 
 ## Anggota dan kontribusi
 

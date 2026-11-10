@@ -92,3 +92,5 @@ Script memeriksa tipe token, akun, dan scope melalui API GitHub; memperbarui cre
 ## Bukti run yang sudah selesai
 
 Build #2 pada commit e263654 dipicu GitHub push dan sukses pada kelima stage. UI berubah dan data bertahan. Detail API dan screenshot ada pada evidence/VERIFICATION.md.
+
+Verifikasi PAT: build #4 pada commit bb6bd19 otomatis dipicu webhook dan seluruh stage SUCCESS. Bukti API: [evidence/jenkins-pat-build-4.json](evidence/jenkins-pat-build-4.json).
