@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import secrets
 import subprocess
+import time
+from urllib.error import URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,6 +47,28 @@ if __name__ == '__main__':
         subprocess.run(['docker', 'network', 'create', '--driver', 'bridge', 'app-net'], check=True)
     subprocess.run(['docker', 'compose', '-f', 'compose.jenkins.yml', 'up', '-d', '--build'],
                    cwd=ROOT, env=env, check=True)
+    # A quick tunnel may be invalid after laptop sleep. Refresh it on startup.
+    subprocess.run(['docker', 'compose', '-f', 'compose.jenkins.yml', 'restart', 'tunnel'],
+                   cwd=ROOT, env=env, check=True)
+    from jenkins_control import Jenkins, publish_hook
+    ready = False
+    for _ in range(90):
+        try:
+            Jenkins(args.state_dir.resolve()).status()
+            ready = True
+            break
+        except (URLError, OSError):
+            time.sleep(2)
+    if not ready:
+        raise SystemExit('Jenkins did not become ready; inspect controller logs')
+    for attempt in range(30):
+        try:
+            publish_hook(args.state_dir.resolve())
+            break
+        except (RuntimeError, URLError, OSError):
+            if attempt == 29:
+                raise
+            time.sleep(2)
     print('Jenkins: http://localhost:18082 — username admin')
     print('Password is stored locally in the state directory secrets/admin-password (not in Git).')
     print('Use runtime.json values for later compose.jenkins.yml commands.')

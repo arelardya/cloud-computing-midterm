@@ -10,7 +10,7 @@ import subprocess
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, build_opener, HTTPCookieProcessor
+from urllib.request import Request, build_opener, HTTPCookieProcessor, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'http://127.0.0.1:18082'
@@ -49,7 +49,14 @@ def publish_hook(state):
     matches = re.findall(r'https://[a-z0-9-]+\.trycloudflare\.com', logs)
     if not matches:
         raise RuntimeError('Tunnel URL is not available yet; retry after the tunnel starts')
-    url = matches[-1] + '/github-webhook/'
+    base_url = matches[-1]
+    try:
+        with urlopen(base_url + '/', timeout=10) as response:
+            raise RuntimeError('Webhook gateway unexpectedly exposes the public root')
+    except HTTPError as error:
+        if error.code != 404:
+            raise RuntimeError('Tunnel is not ready; restart it and retry') from error
+    url = base_url + '/github-webhook/'
     payload = {'name': 'web', 'active': True, 'events': ['push'],
                'config': {'url': url, 'content_type': 'json', 'insecure_ssl': '0',
                           'secret': (state / 'secrets/webhook-secret').read_text().strip()}}
