@@ -78,4 +78,4 @@ python3 -m unittest discover -s tests -v
 
 ## Video demo
 
-[Video demo — Google Drive](https://drive.google.com/drive/folders/19WIAGjo6rU_kNcv2yDIsTJbfplJjt_Lb?usp=sharing) · durasi 5 menit 2 detik.
+[Video demo — Google Drive](https://drive.google.com/drive/folders/19WIAGjo6rU_kNcv2yDIsTJbfplJjt_Lb?usp=sharing).
