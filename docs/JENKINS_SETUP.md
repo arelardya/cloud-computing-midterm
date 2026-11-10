@@ -1,52 +1,77 @@
-# Setup Jenkins — Kelompok B
+# Jenkins lokal — Kelompok B
 
-Status: Jenkinsfile sudah diperbaiki; eksekusi pipeline pada Jenkins dan webhook GitHub belum diverifikasi karena akses server akan diberikan kemudian. Dokumen ini adalah langkah konfigurasi yang harus dijalankan pada server tersebut.
+Jenkins proyek ini dibuat terpisah dari instalasi lain. Dashboard: **http://localhost:18082**, job: **cloud-midterm**, username: **admin**. Pipeline mengambil branch main dari GitHub private, kemudian menjalankan Checkout → Syntax Check → Build Image → Automated Deployment → Health Check.
 
-## Host dan agent
+## Instalasi dari awal
 
-Gunakan agent khusus berlabel `facility-docker` pada mesin yang menjalankan Docker. Instal Git, Python 3.10+, Node.js, Docker Engine/Desktop dan Docker Compose v2 yang mendukung `up --wait --wait-timeout`. User agent harus dapat menjalankan Docker.
+Prasyarat: Docker Desktop/Engine + Compose berjalan, Git, Python 3.10+, dan GitHub CLI yang sudah login ke akun dengan akses repo serta pengelolaan webhook. Tools Python/Node/Git/Docker untuk job diinstal di image Jenkins. Jenkins memakai Docker daemon host; gunakan instalasi lab khusus dengan akses admin terbatas.
 
-Pada Manage Jenkins → Nodes, tambahkan/konfigurasi node tersebut dan label `facility-docker`. Sambungkan agent dengan mekanisme Jenkins yang sesuai mesin. Batasi deployment ini ke satu job dan satu agent. Pastikan workspace berada pada path lokal di host daemon Docker dan tetap tersedia setelah build.
+Dari folder repo, tentukan direktori state **di luar repo**. Contoh Bash:
 
-Jika controller Jenkins berupa container, jangan menganggap direktori di dalam controller otomatis tersedia pada host Docker. Gunakan agent pada host daemon atau samakan absolute path workspace melalui bind mount di agent. Gunakan Python/Node/Docker dari agent, bukan mengandalkan instalasi pada controller.
+```sh
+FACILITY_STATE="$(pwd)/../../work/facility-jenkins"
+python3 scripts/start_jenkins.py --state-dir "$FACILITY_STATE"
+```
 
-Plugin: Pipeline (termasuk Declarative), Git, GitHub, Credentials, dan Timestamper. Gunakan Jenkins dengan autentikasi aktif. Jangan memublikasikan dashboard/admin Jenkins tanpa autentikasi.
+Script membuat password admin dan webhook secret acak, membaca credential GitHub melalui `gh auth token`, dan menyimpannya di direktori state dengan permission terbatas. Tidak ada secret yang disimpan di Git. Direktori home Jenkins dipasang pada absolute path yang sama di host dan container sehingga bind mount frontend dari workspace tetap valid.
 
-## Kredensial GitHub
+Image menginstal plugin melalui `jenkins/plugins.txt`. Bootstrap `jenkins/init.groovy` membuat admin dengan autentikasi aktif, satu executor berlabel `facility-docker`, credential `github-cloud-midterm`, verifikasi HMAC SHA-256 webhook, dan job Pipeline-from-SCM untuk `*/main`. Bootstrap hanya berlaku pada instance baru; marker mencegah penimpaan user/credential pada restart.
 
-1. Pemilik akun membuat PAT sesuai panduan tugas (classic token, scope `repo` dan `admin:repo_hook`, masa berlaku terbatas).
-2. Simpan di Manage Jenkins → Credentials sebagai Username with password, misalnya credential ID `github-cloud-midterm`; token menjadi password.
-3. Jangan menaruh token pada repo, screenshot, video, atau Console Output.
+Tunggu dashboard siap. Untuk melihat password lokal, jalankan sendiri perintah berikut; jangan tampilkan nilainya dalam rekaman atau screenshot:
 
-Token untuk checkout private repo harus dapat membaca repo. Token untuk mengatur webhook memerlukan izin webhook; jika webhook dibuat manual melalui akun pemilik repo, credential checkout tidak perlu dipakai untuk pembuatan hook otomatis.
+```sh
+cat "$FACILITY_STATE/secrets/admin-password"
+```
 
-## Job
+Jika state directory berbeda dari contoh, gunakan direktori yang dipilih saat instalasi. Password disimpan di `secrets/admin-password`; token Ryden tidak digunakan.
 
-1. Buat job Pipeline bernama `cloud-midterm`.
-2. Definition: **Pipeline script from SCM**, SCM: Git.
-3. Repository URL: `https://github.com/arelardya/cloud-computing-midterm.git`.
-4. Pilih credential GitHub tadi. Branch Specifier: `*/main`. Script Path: `Jenkinsfile`.
-5. Simpan, lalu Build Now sekali untuk memuat definisi trigger dari Jenkinsfile. Pastikan lima stage lolos.
-6. Port app default 18080. Jika bentrok di host agent, ubah APP_PORT di Jenkinsfile sekaligus URL demo. Health check memakai nilai APP_PORT yang sama.
+## Validasi dan build awal
 
-Pakai workspace stabil; jangan menambah `cleanWs()` pada post-build karena frontend sedang membaca folder tersebut. Jangan pakai `down -v`, mengubah nama volume antar-build, atau menjalankan deployment yang sama pada agent berbeda.
+```sh
+python3 scripts/jenkins_control.py --state-dir "$FACILITY_STATE" status
+python3 scripts/jenkins_control.py --state-dir "$FACILITY_STATE" linter
+python3 scripts/jenkins_control.py --state-dir "$FACILITY_STATE" build
+python3 scripts/jenkins_control.py --state-dir "$FACILITY_STATE" wait
+```
 
-## Webhook
+Build awal memuat trigger `githubPush()` dan konfigurasi SCM. Setelah itu push ke main dapat memicu polling/build melalui webhook.
 
-1. Siapkan alamat HTTPS Jenkins yang dapat dijangkau GitHub. `localhost` atau IP privat saja tidak dapat digunakan GitHub. Jika memakai tunnel, endpoint harus tetap aktif selama demo dan diverifikasi setelah alamat berubah.
-2. Di repo GitHub → Settings → Webhooks → Add webhook, gunakan URL `https://ALAMAT-JENKINS/github-webhook/` (tambahkan context path Jenkins bila ada).
-3. Content type: `application/json`; events: **Just the push event**; Active: aktif.
-4. Konfigurasikan secret yang sama di GitHub dan GitHub plugin Jenkins sesuai versi plugin. Simpan secret di credential/configuration server; aktifkan verifikasi TLS.
-5. Di job, pastikan **GitHub hook trigger for GITScm polling** aktif; Jenkinsfile juga mendeklarasikan `githubPush()`.
-6. Periksa Recent Deliveries: respons 2xx. Jika koneksi gagal, cek URL, tunnel/firewall, autentikasi endpoint webhook, dan log plugin.
+## Tunnel dan webhook
 
-## Bukti keberhasilan yang wajib direkam
+Compose Jenkins menyediakan gateway Nginx dan Cloudflare Quick Tunnel. Gateway hanya menerima POST `/github-webhook/`; path lainnya mendapat 404. Dashboard tidak dibuka melalui tunnel. Plugin GitHub memverifikasi signature menggunakan secret yang sama dengan GitHub.
 
-- Commit perubahan kecil yang terlihat ke main.
-- GitHub mencatat push webhook terkirim dengan sukses.
-- Jenkins otomatis memulai build tanpa menekan Build Now.
-- Semua lima stage sukses dan halaman aplikasi memuat perubahan.
-- Laporan sebelumnya tetap ada setelah deployment.
-- Catat commit SHA, URL/nomor build, waktu, dan hasil pada `docs/evidence/VERIFICATION.md`.
+```sh
+python3 scripts/jenkins_control.py --state-dir "$FACILITY_STATE" publish-hook
+```
 
-Belum ada klaim bahwa langkah server/webhook ini sudah selesai. URL, credential, dan akses server perlu diverifikasi saat tersedia.
+Script membaca URL tunnel dari log, membuat atau memperbarui webhook milik instalasi ini pada repo, dan menyimpan ID/URL publiknya dalam `webhook.json` di state directory. Event yang dipilih hanya push. Secret disampaikan melalui stdin API, tidak dicetak.
+
+Quick Tunnel membutuhkan internet dan bisa mendapat URL baru setelah container tunnel dibuat ulang. Jalankan kembali `publish-hook` setelah itu. Biarkan Docker, Jenkins, dan tunnel tetap aktif selama demo. Untuk penggunaan permanen gunakan alamat/tunnel tetap; jangan mengandalkan URL Quick Tunnel yang sudah berhenti.
+
+## Deployment
+
+Aplikasi tetap berada di http://localhost:18080. Container Jenkins bergabung dengan `app-net`, sehingga health check menggunakan `APP_HEALTH_URL=http://frontend`. Ini mengecek Nginx dan API yang sebenarnya; `localhost` di dalam container Jenkins bukan host laptop.
+
+Backend tetap menggunakan volume `facility-data`, project Compose `cloud-midterm`, dan port internal 8000. Workspace Jenkins harus tetap ada karena frontend membaca bind mount dari sana. Job tidak membersihkan workspace setelah build dan tidak menjalankan `down -v`.
+
+Instalasi Jenkins lain di port 8082 dan aplikasi lain di port 8080 tidak diubah.
+
+## Menghentikan atau menjalankan kembali
+
+Nilai environment Compose disimpan tanpa secret di `runtime.json`. Untuk stop/restart tanpa menghapus state, jalankan:
+
+```sh
+python3 - "$FACILITY_STATE" <<'PYTHON'
+import json, os, subprocess, sys
+from pathlib import Path
+state = Path(sys.argv[1]).resolve()
+env = {**os.environ, **json.loads((state / 'runtime.json').read_text())}
+subprocess.run(['docker', 'compose', '-f', 'compose.jenkins.yml', 'stop'], env=env, check=True)
+PYTHON
+```
+
+Untuk menjalankan kembali: `python3 scripts/start_jenkins.py --state-dir "$FACILITY_STATE"`, lalu cek apakah webhook perlu diperbarui. Jangan menghapus direktori state karena berisi user, credential, dan riwayat build. Jangan commit atau membagikan direktori state.
+
+## Bukti
+
+Hasil build, trigger webhook, serta commit yang diuji dicatat di [evidence/VERIFICATION.md](evidence/VERIFICATION.md). Rekaman presentasi tetap harus menunjukkan push → webhook → lima stage → aplikasi berubah dan data tetap tersimpan.

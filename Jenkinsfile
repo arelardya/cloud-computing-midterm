@@ -48,7 +48,7 @@ pipeline {
         }
         stage('Health Check') {
             steps {
-                sh 'python3 scripts/health_check.py "http://127.0.0.1:${APP_PORT}"'
+                sh 'python3 scripts/health_check.py "${APP_HEALTH_URL:-http://127.0.0.1:${APP_PORT}}"'
                 sh 'docker compose ps'
             }
         }

@@ -2,7 +2,7 @@
 
 Kelompok B — Cloud Computing UTS, studi kasus 8. Aplikasi menerima laporan fasilitas rusak, menampilkan daftar laporan, dan menghapus laporan yang sudah selesai.
 
-Frontend, backend, dan Docker sudah terintegrasi dan diuji. Jenkinsfile sudah disesuaikan menjadi lima stage; konfigurasi server Jenkins, webhook, dan bukti push-to-deploy masih menunggu akses server. Lihat [hasil pengujian](docs/evidence/VERIFICATION.md).
+Frontend, backend, dan Docker sudah terintegrasi dan diuji. Jenkins lokal khusus proyek tersedia di port 18082, lengkap dengan bootstrap job dan webhook. Status build dan bukti push-to-deploy dicatat pada hasil pengujian. Lihat [hasil pengujian](docs/evidence/VERIFICATION.md).
 
 ## Anggota dan kontribusi
 
@@ -100,7 +100,7 @@ Backend dapat dijalankan tanpa Docker untuk pengembangan: `DATA_DIR=./data PORT=
 
 ## Jenkins CI/CD
 
-Ikuti [setup Jenkins](docs/JENKINS_SETUP.md). Pipeline memiliki lima stage:
+Ikuti [setup Jenkins lokal](docs/JENKINS_SETUP.md). Dashboard: http://localhost:18082, username admin. Password dibuat lokal di luar repo. Pipeline memiliki lima stage:
 
 1. Checkout branch main.
 2. Syntax Check: Python, JavaScript, unit tests, dan konfigurasi Compose.
@@ -108,13 +108,13 @@ Ikuti [setup Jenkins](docs/JENKINS_SETUP.md). Pipeline memiliki lima stage:
 4. Automated Deployment memakai Compose dan volume yang sama.
 5. Health Check: halaman frontend dan JSON API lewat Nginx, dengan batas waktu dan retry.
 
-File wajib yang hilang atau health check yang gagal membuat build gagal. Build bersamaan dinonaktifkan. Agent Jenkins harus berlabel `facility-docker`, berada pada host Docker yang sama, dan menyediakan Git, Python, Node.js, serta Docker Compose. Workspace yang dipakai bind mount harus tetap ada dan tidak dibersihkan setelah build.
+File wajib yang hilang atau health check yang gagal membuat build gagal. Build bersamaan dinonaktifkan. Bootstrap Jenkins menyiapkan executor berlabel `facility-docker` dengan Git, Python, Node.js, serta Docker Compose. Workspace dipasang pada path host yang sama; health check dari container Jenkins menggunakan `http://frontend` lewat app-net. Workspace yang dipakai bind mount harus tetap ada dan tidak dibersihkan setelah build.
 
 ## Demo dan pengumpulan
 
 - [Skenario video 5–8 menit](docs/DEMO.md): UI/API, persistensi saat backend dihapus, bind mount, serta push GitHub sampai auto-deploy.
 - [Hasil pengujian dan screenshot](docs/evidence/VERIFICATION.md).
-- Lengkapi URL Jenkins, bukti webhook/build, dan tautan video sebelum submit LMS.
+- Periksa bukti webhook/build dan tambahkan tautan video sebelum submit LMS.
 
 **Link video demo:** BELUM DIISI.
 
