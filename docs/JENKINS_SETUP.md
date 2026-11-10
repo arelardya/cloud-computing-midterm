@@ -46,7 +46,7 @@ python3 scripts/jenkins_control.py --state-dir "$FACILITY_STATE" publish-hook
 
 Script membaca URL tunnel dari log, membuat atau memperbarui webhook milik instalasi ini pada repo, dan menyimpan ID/URL publiknya dalam `webhook.json` di state directory. Event yang dipilih hanya push. Secret disampaikan melalui stdin API, tidak dicetak.
 
-Quick Tunnel membutuhkan internet dan bisa mendapat URL baru setelah container tunnel dibuat ulang. Jalankan kembali `publish-hook` setelah itu. Biarkan Docker, Jenkins, dan tunnel tetap aktif selama demo. Untuk penggunaan permanen gunakan alamat/tunnel tetap; jangan mengandalkan URL Quick Tunnel yang sudah berhenti.
+Quick Tunnel membutuhkan internet dan bisa putus setelah laptop sleep atau mendapat URL baru setelah tunnel direstart. Jalankan kembali startup script untuk menyegarkan tunnel dan memperbarui webhook; script menunggu Jenkins siap dan memeriksa endpoint publik sebelum menyimpan URL. Untuk perubahan URL tanpa restart, gunakan `publish-hook`. Biarkan Docker, Jenkins, dan tunnel tetap aktif selama demo. Untuk penggunaan permanen gunakan alamat/tunnel tetap; jangan mengandalkan URL Quick Tunnel yang sudah berhenti.
 
 ## Deployment
 
@@ -75,3 +75,11 @@ Untuk menjalankan kembali: `python3 scripts/start_jenkins.py --state-dir "$FACIL
 ## Bukti
 
 Hasil build, trigger webhook, serta commit yang diuji dicatat di [evidence/VERIFICATION.md](evidence/VERIFICATION.md). Rekaman presentasi tetap harus menunjukkan push → webhook → lima stage → aplikasi berubah dan data tetap tersimpan.
+
+## Jenis credential sesuai panduan kelas
+
+Integrasi teruji memakai token login GitHub CLI (OAuth), bukan PAT classic baru. Panduan kelas meminta PAT classic dengan scope repo dan admin:repo_hook. Untuk memenuhi jenis token tersebut, buat PAT di akun GitHub sendiri, lalu pada Manage Jenkins → Credentials → System → Global credentials → github-cloud-midterm → Update, ganti password dengan PAT (username tetap akun GitHub pemilik token). Jangan mengubah credential ID. Setelah itu jalankan build dan push uji lagi. Token tidak perlu dikirim melalui chat atau dimasukkan ke repo.
+
+## Bukti run yang sudah selesai
+
+Build #2 pada commit e263654 dipicu GitHub push dan sukses pada kelima stage. UI berubah dan data bertahan. Detail API dan screenshot ada pada evidence/VERIFICATION.md.

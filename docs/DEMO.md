@@ -15,7 +15,7 @@ Allow extra time up to 8 minutes for an uncut build. Rehearse the whole path bef
 
 ## Current rehearsal (10 November)
 
-The local app is at `http://localhost:18080`. API, bind mount, container-removal persistence, and browser flows passed integration tests. Use README.md for commands. Jenkins/webhook footage and complete video still require the server access that will be provided later. Do not describe a manual Docker deployment as webhook-triggered CI/CD.
+The local app is at `http://localhost:18080`. API, bind mount, container-removal persistence, and browser flows passed integration tests. Use README.md for commands. Jenkins is available at http://localhost:18082; automatic build #2 already succeeded. Record a new real main push and the green stages for the final team video.
 
 ## Before recording
 

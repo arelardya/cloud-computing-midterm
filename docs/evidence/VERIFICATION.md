@@ -28,10 +28,30 @@ Data pada screenshot merupakan record uji, yang sudah dihapus setelah pengujian.
 
 ![Mobile](frontend-mobile.png)
 
-## Masih menunggu
+## Jenkins dan webhook — bukti langsung
 
-- Validasi Jenkinsfile dan build pada server Jenkins sebenarnya.
-- Konfigurasi webhook dan bukti push main memicu auto-deploy.
-- Rekaman video presentasi 5–8 menit. Nama/NIM seluruh anggota sudah dilengkapi di README.
+Jenkins lokal: **2.580.2**, dashboard `http://localhost:18082`, job `cloud-midterm`.
 
-Lima stage sudah ada dalam kode; hasil tes lokal tidak dianggap sebagai bukti bahwa Jenkins/webhook telah berjalan.
+- Build #1: SUCCESS, build awal manual untuk memuat trigger dan memverifikasi seluruh stage.
+- Build #2: **SUCCESS**, dipicu otomatis oleh `GitHubPushCause` (`Started by GitHub push by arelardya`).
+- Commit yang dibangun: `e2636546a94471691b3ac663527767420c7a1cba`.
+- Push webhook GitHub: HTTP **200**, dikirim 10 November 2026 16:51:14 WIB; delivery ID `3853239089666982000`.
+- Checkout, Syntax Check, Build Image, Automated Deployment, Health Check: seluruhnya SUCCESS.
+- Teks UI berubah menjadi `Laporkan fasilitas kelas yang rusak. Kelompok B.` setelah auto-deploy.
+- Record `Proyektor rusak - bukti CI/CD` yang dibuat sebelum push tetap tersedia sesudah deploy.
+- Signature webhook salah: ditolak HTTP 400. Dashboard melalui URL tunnel: ditutup HTTP 404.
+- Quick Tunnel pernah terputus; setelah restart dan pembaruan URL webhook, pengujian push otomatis berhasil. Startup script kini menyegarkan tunnel/webhook.
+
+Data ringkas dari API Jenkins: [jenkins-build-2.json](jenkins-build-2.json).
+
+![Lima stage Jenkins berhasil](jenkins-pipeline.png)
+
+![Aplikasi setelah auto-deploy dan data tetap ada](frontend-deployed.png)
+
+## Masih diperlukan untuk pengumpulan
+
+- Rekaman video presentasi 5–8 menit dan tautannya di README.
+- Repo dan video dapat diakses dosen; submit ke LMS.
+- Panduan tugas secara khusus meminta PAT classic. Credential checkout yang sedang dipakai berasal dari login GitHub CLI (OAuth) dan sudah berhasil menjalankan integrasi; ganti nilainya dengan PAT classic di Jenkins Credentials agar sesuai jenis token yang diminta panduan. Tidak ada PAT classic baru yang dibuat atas nama pengguna.
+
+Nama/NIM seluruh anggota sudah dilengkapi di README.

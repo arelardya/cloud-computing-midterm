@@ -2,7 +2,7 @@
 
 Kelompok B — Cloud Computing UTS, studi kasus 8. Aplikasi menerima laporan fasilitas rusak, menampilkan daftar laporan, dan menghapus laporan yang sudah selesai.
 
-Frontend, backend, dan Docker sudah terintegrasi dan diuji. Jenkins lokal khusus proyek tersedia di port 18082, lengkap dengan bootstrap job dan webhook. Status build dan bukti push-to-deploy dicatat pada hasil pengujian. Lihat [hasil pengujian](docs/evidence/VERIFICATION.md).
+Frontend, backend, dan Docker sudah terintegrasi dan diuji. Jenkins lokal khusus proyek aktif di port 18082. Build #2 dipicu GitHub push dan SUCCESS pada kelima stage; tampilan ter-update dan data bertahan. Bukti API dan screenshot tersedia pada hasil pengujian. Lihat [hasil pengujian](docs/evidence/VERIFICATION.md).
 
 ## Anggota dan kontribusi
 
@@ -114,7 +114,8 @@ File wajib yang hilang atau health check yang gagal membuat build gagal. Build b
 
 - [Skenario video 5–8 menit](docs/DEMO.md): UI/API, persistensi saat backend dihapus, bind mount, serta push GitHub sampai auto-deploy.
 - [Hasil pengujian dan screenshot](docs/evidence/VERIFICATION.md).
-- Periksa bukti webhook/build dan tambahkan tautan video sebelum submit LMS.
+- Tambahkan tautan video, pastikan akses dosen, dan submit LMS.
+- Untuk mengikuti panduan kelas persis, ganti credential GitHub CLI OAuth yang sekarang berfungsi dengan PAT classic di Jenkins Credentials; lihat panduan setup.
 
 **Link video demo:** BELUM DIISI.
 

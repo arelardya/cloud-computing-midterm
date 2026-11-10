@@ -1,6 +1,6 @@
 # Four-person work plan
 
-Current status (10 November): frontend/backend/Docker integrated and tested; Jenkins server/webhook access pending. The original schedule below is retained as the initial plan, not a claim of completion. Current instructions: README.md and docs/JENKINS_SETUP.md.
+Current status (10 November): frontend/backend/Docker integrated and tested; Jenkins rebuilt locally; webhook-triggered build #2 succeeded. The original schedule below is retained as the initial plan, not a claim of completion. Current instructions: README.md and docs/JENKINS_SETUP.md.
 
 ## Scope
 

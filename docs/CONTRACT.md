@@ -71,4 +71,4 @@ Write UTF-8 JSON to the volume path; initialize an absent file only. Use a lock 
 
 ## Case-change compatibility
 
-`/tasks` is no longer supported and returns 404. The backend opens `facility_reports.json` only; existing `tasks.json` is left untouched. Do not reuse old task fixtures as reports. The integrated Jenkinsfile now deploys this stack and checks `/api/reports` through Nginx on APP_PORT (default 18080). Live Jenkins/webhook verification remains pending server access.
+`/tasks` is no longer supported and returns 404. The backend opens `facility_reports.json` only; existing `tasks.json` is left untouched. Do not reuse old task fixtures as reports. The integrated Jenkinsfile now deploys this stack and checks `/api/reports` through Nginx on APP_PORT (default 18080). Live Jenkins/webhook verification passed on 10 November 2026, including an automatic successful build #2.

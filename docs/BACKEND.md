@@ -49,7 +49,7 @@ python3 -m unittest discover -s tests -v
 
 Seven tests exercise real HTTP requests, covering CRUD, normalization, invalid bodies and indices, status codes, persistence across a server restart and fresh interpreter, corrupt-file preservation, concurrent POST requests, and the new storage filename with the old `/tasks` route rejected. They use temporary directories and an ephemeral loopback port; demo data is not touched.
 
-Result on 10 November 2026: all seven tests passed using Python 3.14 locally and Python 3.11 in the backend image. The declared minimum of Python 3.10 has not been separately tested. Frontend and Docker persistence integration passed; live Jenkins deployment remains pending server access. See evidence/VERIFICATION.md.
+Result on 10 November 2026: all seven tests passed using Python 3.14 locally and Python 3.11 in the backend image. The declared minimum of Python 3.10 has not been separately tested. Frontend and Docker persistence integration passed; live Jenkins deployment and GitHub push-triggered build #2 passed. See evidence/VERIFICATION.md.
 
 ## How the code works
 
