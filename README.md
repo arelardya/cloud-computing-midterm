@@ -114,10 +114,10 @@ File wajib yang hilang atau health check yang gagal membuat build gagal. Build b
 
 - [Skenario video 5–8 menit](docs/DEMO.md): UI/API, persistensi saat backend dihapus, bind mount, serta push GitHub sampai auto-deploy.
 - [Hasil pengujian dan screenshot](docs/evidence/VERIFICATION.md).
-- Tambahkan tautan video, pastikan akses dosen, dan submit LMS.
+- Tautan video tersedia di bawah. Pastikan dosen dapat membuka repository dan folder video, lalu submit sesuai kolom yang tersedia di LMS.
 - Credential Jenkins sudah memakai PAT classic dengan scope `repo` dan `admin:repo_hook`, berlaku sampai 10 Desember 2026. Nilai token tidak disimpan di repo.
 
-**Link video demo:** BELUM DIISI.
+**Video demo (5 menit 2 detik):** [Buka folder video di Google Drive](https://drive.google.com/drive/folders/19WIAGjo6rU_kNcv2yDIsTJbfplJjt_Lb?usp=sharing).
 
 ## Referensi
 
